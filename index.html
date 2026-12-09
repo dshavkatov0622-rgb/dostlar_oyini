@@ -3,376 +3,598 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Yer Qor Tozalovchi</title>
+  <title>Yer Qor Tozalovchi 3D</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    body {
+    html, body {
       margin: 0;
-      padding: 14px;
-      background: linear-gradient(180deg, #071324 0%, #0d2340 100%);
-      color: #f4f9ff;
-      min-height: 100vh;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b1320;
+      color: #f8fafc;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Yuqori HUD panel */
+    .hud-top {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
       display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .mini-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
       justify-content: center;
     }
 
-    .app {
-      width: 100%;
-      max-width: 460px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .progress-box {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      padding: 7px 10px;
+      min-width: 175px;
+      backdrop-filter: blur(6px);
     }
 
-    .top-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 12px;
-      backdrop-filter: blur(8px);
-    }
-
-    .label {
-      font-size: 12px;
-      color: #9ec3e6;
-      margin-bottom: 4px;
-    }
-
-    .value {
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .progress-wrap {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 12px;
-    }
-
-    .progress-header {
+    .progress-top {
       display: flex;
       justify-content: space-between;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 5px;
     }
 
-    .progress-track {
+    .bar-bg {
       width: 100%;
-      height: 14px;
-      background: rgba(255, 255, 255, 0.12);
+      height: 10px;
       border-radius: 999px;
+      background: rgba(255,255,255,0.14);
       overflow: hidden;
     }
 
-    .progress-fill {
+    .bar-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #38bdf8, #34d399);
-      border-radius: 999px;
       transition: width 0.2s ease;
     }
 
-    .world-box {
-      position: relative;
-      background: radial-gradient(circle at 50% 25%, #193b69 0%, #0a182c 75%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 22px;
-      padding: 18px 14px 16px;
+    .hud-right {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      overflow: hidden;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: auto;
     }
 
-    .earth-btn {
-      position: relative;
-      width: 176px;
-      height: 176px;
-      border-radius: 50%;
-      border: 3px solid rgba(186, 230, 253, 0.45);
-      background: radial-gradient(circle at 32% 28%, #4cc9f0 0%, #1d70b8 55%, #0d3b66 100%);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset -16px -16px 28px rgba(4, 15, 32, 0.55);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      transition: transform 0.08s ease;
-    }
-
-    .earth-btn:active {
-      transform: scale(0.95);
-    }
-
-    .continent {
-      position: absolute;
-      background: #2ecc71;
-      opacity: 0.78;
-      border-radius: 45% 55% 40% 60%;
-      pointer-events: none;
-    }
-
-    .c1 { width: 58px; height: 42px; top: 32px; left: 26px; transform: rotate(-18deg); }
-    .c2 { width: 46px; height: 64px; top: 74px; left: 54px; transform: rotate(14deg); }
-    .c3 { width: 66px; height: 48px; top: 44px; right: 24px; transform: rotate(22deg); }
-
-    .snow-cap {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e0f2fe 72%, rgba(255, 255, 255, 0.85) 100%);
-      opacity: 1;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-
-    .earth-label {
-      position: relative;
-      z-index: 2;
-      background: rgba(7, 19, 36, 0.72);
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      pointer-events: none;
-    }
-
-    .actions-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    button.btn {
-      border: none;
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255,255,255,0.2);
       border-radius: 14px;
-      padding: 12px;
-      font-size: 14px;
+      padding: 8px 12px;
+      text-align: right;
+      backdrop-filter: blur(6px);
+    }
+
+    .money-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #facc15;
+    }
+
+    .sub-val {
+      font-size: 11px;
+      color: #cbd5e1;
       font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .sell-float-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
     }
 
-    button.btn:active {
-      transform: scale(0.97);
-    }
-
-    button.btn:disabled {
+    .sell-float-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .btn-sell {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #ffffff;
+    /* Markaziy qisqa ko'rsatma */
+    .hint-banner {
+      position: fixed;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 9;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
     }
 
-    .btn-reset {
-      background: rgba(255, 255, 255, 0.12);
-      color: #e2e8f0;
-    }
-
-    .upgrades {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .upgrades-title {
-      font-size: 15px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .upg-item {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: 15px;
-      padding: 11px 12px;
+    /* Joystik (chap past) */
+    .joystick-zone {
+      position: fixed;
+      left: 16px;
+      bottom: 86px;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      z-index: 10;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .joystick-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4ade80, #16a34a);
+      border: 2px solid rgba(255,255,255,0.65);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+    }
+
+    .joy-label {
+      position: fixed;
+      left: 54px;
+      bottom: 66px;
+      z-index: 10;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #e2e8f0;
+      pointer-events: none;
+    }
+
+    /* O'ng harakat tugmalari */
+    .action-cluster {
+      position: fixed;
+      right: 14px;
+      bottom: 84px;
+      z-index: 10;
+      display: flex;
+      align-items: flex-end;
       gap: 10px;
     }
 
-    .upg-info {
+    .side-stack {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 8px;
+      align-items: center;
     }
 
-    .upg-name {
-      font-size: 14px;
+    .round-sub {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.45);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    }
+
+    .btn-auto {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+    }
+
+    .btn-auto.active-auto {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.7);
+    }
+
+    .btn-jump {
+      background: rgba(30, 41, 59, 0.88);
+    }
+
+    .big-collect {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.65);
+      background: radial-gradient(circle at 35% 30%, #4ade80, #15803d);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(21, 128, 61, 0.5);
+    }
+
+    .big-collect:active {
+      transform: scale(0.94);
+    }
+
+    /* Pastki asboblar va menyu paneli */
+    .dock-bottom {
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .dock-item {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1.5px solid rgba(255,255,255,0.22);
+      border-radius: 12px;
+      padding: 6px 4px;
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 52px;
+    }
+
+    .dock-item.selected {
+      border-color: #4ade80;
+      background: rgba(20, 83, 45, 0.78);
+    }
+
+    .dock-item.upgrade-tab {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: rgba(147, 197, 253, 0.6);
+    }
+
+    .dock-item.skill-tab {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border-color: rgba(196, 181, 253, 0.6);
+    }
+
+    .dock-title {
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .dock-sub {
+      font-size: 9px;
+      color: #cbd5e1;
       font-weight: 700;
     }
 
-    .upg-desc {
-      font-size: 12px;
-      color: #a7c7e7;
+    /* Modal oynalar (Yangilash, Mahorat, G'alaba) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
 
-    .btn-buy {
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .close-x {
+      border: none;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .shop-row {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shop-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .shop-desc {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .buy-pill {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 11px;
+      font-weight: 800;
       background: linear-gradient(135deg, #38bdf8, #2563eb);
       color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .btn-buy:disabled {
+    .buy-pill:disabled {
       opacity: 0.4;
       cursor: not-allowed;
     }
 
-    .floating-text {
-      position: fixed;
-      font-weight: 800;
-      font-size: 15px;
-      color: #7dd3fc;
-      pointer-events: none;
-      animation: floatUp 0.75s ease-out forwards;
-      z-index: 50;
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(-34px); }
-    }
-
-    .win-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 10, 22, 0.85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
-    }
-
-    .win-modal.active {
-      display: flex;
-    }
-
-    .win-card {
-      width: 100%;
-      max-width: 380px;
-      background: #0f2747;
-      border: 1px solid rgba(125, 211, 252, 0.4);
-      border-radius: 22px;
-      padding: 22px;
+    .win-box {
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      padding: 20px 16px;
     }
 
-    .win-card h2 {
-      margin: 0;
+    .win-box h2 {
+      margin: 0 0 8px;
+      color: #4ade80;
       font-size: 22px;
-      color: #6ee7b7;
     }
 
-    .win-card p {
-      margin: 0;
-      font-size: 14px;
-      color: #cfe6fc;
+    .win-box p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #e2e8f0;
       line-height: 1.45;
+    }
+
+    .restart-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      cursor: pointer;
+      width: 100%;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="top-bar">
-      <div class="card">
-        <div class="label">Pul (so‘m)</div>
-        <div class="value" id="moneyEl">0</div>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="mini-btns">
+        <button class="icon-btn" id="resetGameBtn" title="Qayta boshlash">↺</button>
+        <button class="icon-btn" id="helpBtn" title="Yordam">?</button>
       </div>
-      <div class="card">
-        <div class="label">Savatdagi qor</div>
-        <div class="value" id="bagEl">0 kg</div>
+      <div class="progress-box">
+        <div class="progress-top">
+          <span>YER TOZALASH</span>
+          <span id="pctText">0%</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="pctBar"></div>
+        </div>
+        <div class="sub-val" id="snowCountText">0 / 120 uyumi · Savat: 0 kg</div>
       </div>
     </div>
 
-    <div class="progress-wrap">
-      <div class="progress-header">
-        <span>Yer sharining tozalanishi</span>
-        <span id="percentEl">0%</span>
+    <div class="hud-right">
+      <div class="stat-pill">
+        <div class="money-val" id="moneyText">0 so‘m</div>
+        <div class="sub-val" id="lvlText">LVL 1 · Narx: 2 so‘m/kg</div>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressBar"></div>
-      </div>
+      <button class="sell-float-btn" id="sellBtn">Qorni sot (+0)</button>
     </div>
+  </div>
 
-    <div class="world-box">
-      <button class="earth-btn" id="earthBtn" aria-label="Qorni tozalash">
-        <div class="continent c1"></div>
-        <div class="continent c2"></div>
-        <div class="continent c3"></div>
-        <div class="snow-cap" id="snowCap"></div>
-        <span class="earth-label" id="earthActionLabel">Qor tozala!</span>
+  <div class="hint-banner" id="hintBanner">
+    Chapda suring: yurish · O‘ngda suring: qarash · Qor yonida OLISH ni bosing
+  </div>
+
+  <div class="joystick-zone" id="joyZone">
+    <div class="joystick-knob" id="joyKnob"></div>
+  </div>
+  <div class="joy-label">YURISH</div>
+
+  <div class="action-cluster">
+    <div class="side-stack">
+      <button class="round-sub btn-auto" id="autoBtn">
+        <span>AVTO</span>
+        <span id="autoStateTxt">OFF</span>
       </button>
-
-      <div class="actions-row">
-        <button class="btn btn-sell" id="sellBtn">Qorni sot (+0)</button>
-        <button class="btn btn-reset" id="resetBtn">Qayta boshlash</button>
-      </div>
+      <button class="round-sub btn-jump" id="jumpBtn">
+        <span>↑</span>
+        <span>SAKRASH</span>
+      </button>
     </div>
+    <button class="big-collect" id="collectBtn">
+      <span>❄</span>
+      <span>OLISH</span>
+    </button>
+  </div>
 
-    <div class="upgrades-title">Kuchaytirishlar</div>
-    <div class="upgrades">
-      <div class="upg-item">
-        <div class="upg-info">
-          <div class="upg-name" id="shovelTitle">Kurak (1-daraja)</div>
-          <div class="upg-desc" id="shovelDesc">Har bosishda +1 kg qor oladi</div>
-        </div>
-        <button class="btn-buy" id="buyShovelBtn">15</button>
+  <div class="dock-bottom">
+    <button class="dock-item selected" data-tool="hand" id="toolHand">
+      <span class="dock-title">Qo‘l</span>
+      <span class="dock-sub" id="handPowerTxt">+1 kg</span>
+    </button>
+    <button class="dock-item" data-tool="bucket" id="toolBucket">
+      <span class="dock-title">Chelak</span>
+      <span class="dock-sub" id="bucketPowerTxt">+3 kg</span>
+    </button>
+    <button class="dock-item" data-tool="shovel" id="toolShovel">
+      <span class="dock-title">Kurak</span>
+      <span class="dock-sub" id="shovelPowerTxt">+7 kg</span>
+    </button>
+    <button class="dock-item" data-tool="plow" id="toolPlow">
+      <span class="dock-title">Buldozer</span>
+      <span class="dock-sub" id="plowPowerTxt">+15 kg</span>
+    </button>
+    <button class="dock-item upgrade-tab" id="openUpgradeBtn">
+      <span class="dock-title">YANGILASH</span>
+      <span class="dock-sub">Kuch/Narx</span>
+    </button>
+    <button class="dock-item skill-tab" id="openSkillBtn">
+      <span class="dock-title">MAHORAT</span>
+      <span class="dock-sub">Tezlik/Avto</span>
+    </button>
+  </div>
+
+  <!-- Yangilash modali -->
+  <div class="modal-backdrop" id="upgradeModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>YANGILASH</h3>
+        <button class="close-x" id="closeUpgradeBtn">✕</button>
       </div>
-
-      <div class="upg-item">
-        <div class="upg-info">
-          <div class="upg-name" id="priceTitle">Qor narxi (1-daraja)</div>
-          <div class="upg-desc" id="priceDesc">1 kg qor = 2 so‘m</div>
+      <div class="shop-row">
+        <div>
+          <div class="shop-name" id="upgToolTitle">Asbob kuchi (1-daraja)</div>
+          <div class="shop-desc" id="upgToolDesc">Qor yig‘ish kuchini oshiradi</div>
         </div>
-        <button class="btn-buy" id="buyPriceBtn">25</button>
+        <button class="buy-pill" id="buyToolBtn">20 so‘m</button>
       </div>
-
-      <div class="upg-item">
-        <div class="upg-info">
-          <div class="upg-name" id="autoTitle">Avto-tozalagich (0-daraja)</div>
-          <div class="upg-desc" id="autoDesc">Har soniyada 0 kg avtomatik oladi</div>
+      <div class="shop-row">
+        <div>
+          <div class="shop-name" id="upgPriceTitle">Qor narxi (1-daraja)</div>
+          <div class="shop-desc" id="upgPriceDesc">1 kg qor sotuv narxini oshiradi</div>
         </div>
-        <button class="btn-buy" id="buyAutoBtn">50</button>
+        <button class="buy-pill" id="buyPriceBtn">30 so‘m</button>
+      </div>
+      <div class="shop-row">
+        <div>
+          <div class="shop-name" id="upgCapTitle">Savat sig‘imi (1-daraja)</div>
+          <div class="shop-desc" id="upgCapDesc">Sig‘im: 50 kg</div>
+        </div>
+        <button class="buy-pill" id="buyCapBtn">25 so‘m</button>
       </div>
     </div>
   </div>
 
-  <div class="win-modal" id="winModal">
-    <div class="win-card">
-      <h2>Tabriklaymiz!</h2>
-      <p id="winSummary">Butun Yer shari qordan 100% tozalandi! O‘yin yakunlandi.</p>
-      <button class="btn btn-sell" id="playAgainBtn">Yangi o‘yin boshlash</button>
+  <!-- Mahorat modali -->
+  <div class="modal-backdrop" id="skillModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>MAHORAT</h3>
+        <button class="close-x" id="closeSkillBtn">✕</button>
+      </div>
+      <div class="shop-row">
+        <div>
+          <div class="shop-name" id="skSpeedTitle">Yurish tezligi (1-daraja)</div>
+          <div class="shop-desc">3D maydonda tezroq yurasiz</div>
+        </div>
+        <button class="buy-pill" id="buySpeedBtn">35 so‘m</button>
+      </div>
+      <div class="shop-row">
+        <div>
+          <div class="shop-name" id="skAutoTitle">Avto-tozalash kuchi (0-daraja)</div>
+          <div class="shop-desc" id="skAutoDesc">AVTO yoqilganda yaqin qorni oladi</div>
+        </div>
+        <button class="buy-pill" id="buyAutoSkillBtn">50 so‘m</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- G'alaba / O'yin tugashi modali -->
+  <div class="modal-backdrop" id="winModal">
+    <div class="modal-box win-box">
+      <h2>YER QORDAN TOZALANDI!</h2>
+      <p id="winSummaryTxt">Barcha 120 ta qor uyumi tozalandi. O‘yin yakunlandi!</p>
+      <button class="restart-btn" id="winRestartBtn">Qayta boshlash</button>
     </div>
   </div>
 
@@ -383,214 +605,595 @@
       tg.expand();
     }
 
-    const TOTAL_WORLD_SNOW = 500; // Butun Yer sharidagi jami qor (kg)
+    // Three.js sahna sozlamalari
+    const container = document.getElementById("canvas-wrap");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x132238);
+    scene.fog = new THREE.Fog(0x132238, 28, 75);
 
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.15);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(16, 26, 14);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    // Yer yuzasi (tozalanadigan qor qoplami + ostidagi yer)
+    const groundGeo = new THREE.CircleGeometry(36, 64);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.9 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const snowSheetGeo = new THREE.CircleGeometry(34, 64);
+    const snowSheetMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.7,
+      transparent: true,
+      opacity: 0.92
+    });
+    const snowSheet = new THREE.Mesh(snowSheetGeo, snowSheetMat);
+    snowSheet.rotation.x = -Math.PI / 2;
+    snowSheet.position.y = 0.02;
+    snowSheet.receiveShadow = true;
+    scene.add(snowSheet);
+
+    // Atrofdagi devor/panjara
+    const ringGeo = new THREE.RingGeometry(35.2, 36.2, 64);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.05;
+    scene.add(ring);
+
+    // 3D Personaj (tozalovchi)
+    const player = new THREE.Group();
+    const bodyMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 0.52, 1.3, 16),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+    );
+    bodyMesh.position.y = 0.95;
+    bodyMesh.castShadow = true;
+    player.add(bodyMesh);
+
+    const headMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.38, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0xfde68a })
+    );
+    headMesh.position.y = 1.9;
+    headMesh.castShadow = true;
+    player.add(headMesh);
+
+    const capMesh = new THREE.Mesh(
+      new THREE.ConeGeometry(0.44, 0.35, 16),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+    );
+    capMesh.position.y = 2.25;
+    player.add(capMesh);
+
+    // Qo'ldagi asbob ko'rinishi
+    const toolMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.25, 0.25, 0.9),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
+    );
+    toolMesh.position.set(0.55, 1.1, 0.45);
+    player.add(toolMesh);
+
+    player.position.set(0, 0, 6);
+    scene.add(player);
+
+    // Qor uyumlari (120 ta)
+    const TOTAL_PILES = 120;
+    const snowPiles = [];
+    const pileGeo = new THREE.ConeGeometry(1.15, 0.95, 10);
+    const pileMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
+
+    function createSnowPiles() {
+      snowPiles.forEach((p) => scene.remove(p.mesh));
+      snowPiles.length = 0;
+
+      for (let i = 0; i < TOTAL_PILES; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 2.5 + Math.sqrt(Math.random()) * 28.5;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        const maxSnow = 10 + Math.floor(Math.random() * 11);
+
+        const mesh = new THREE.Mesh(pileGeo, pileMat.clone());
+        mesh.position.set(x, 0.45, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+
+        snowPiles.push({
+          mesh,
+          x,
+          z,
+          snow: maxSnow,
+          maxSnow,
+          cleared: false
+        });
+      }
+    }
+
+    // O'yin holati
     const state = {
       money: 0,
       bag: 0,
-      clearedSnow: 0,
-      shovelLv: 1,
+      tool: "hand",
+      toolLv: 1,
       priceLv: 1,
+      capLv: 1,
+      speedLv: 1,
       autoLv: 0,
-      finished: false
+      autoActive: false,
+      finished: false,
+      velY: 0,
+      isGrounded: true,
+      camYaw: 0,
+      camPitch: 0.42
     };
 
-    const moneyEl = document.getElementById("moneyEl");
-    const bagEl = document.getElementById("bagEl");
-    const percentEl = document.getElementById("percentEl");
-    const progressBar = document.getElementById("progressBar");
-    const snowCap = document.getElementById("snowCap");
-    const earthBtn = document.getElementById("earthBtn");
-    const earthActionLabel = document.getElementById("earthActionLabel");
-    const sellBtn = document.getElementById("sellBtn");
-    const resetBtn = document.getElementById("resetBtn");
+    const TOOL_MULTIPLIERS = {
+      hand: 1,
+      bucket: 3,
+      shovel: 7,
+      plow: 15
+    };
 
-    const shovelTitle = document.getElementById("shovelTitle");
-    const shovelDesc = document.getElementById("shovelDesc");
-    const buyShovelBtn = document.getElementById("buyShovelBtn");
-
-    const priceTitle = document.getElementById("priceTitle");
-    const priceDesc = document.getElementById("priceDesc");
-    const buyPriceBtn = document.getElementById("buyPriceBtn");
-
-    const autoTitle = document.getElementById("autoTitle");
-    const autoDesc = document.getElementById("autoDesc");
-    const buyAutoBtn = document.getElementById("buyAutoBtn");
-
-    const winModal = document.getElementById("winModal");
-    const winSummary = document.getElementById("winSummary");
-    const playAgainBtn = document.getElementById("playAgainBtn");
-
-    function getShovelPower() {
-      return state.shovelLv;
+    function getLevel() {
+      return 1 + Math.floor(state.money / 120);
     }
 
     function getSnowPrice() {
       return 1 + state.priceLv;
     }
 
-    function getAutoPower() {
-      return state.autoLv;
+    function getCapacity() {
+      return 50 + (state.capLv - 1) * 40;
     }
 
-    function getShovelCost() {
-      return Math.round(15 * Math.pow(1.45, state.shovelLv - 1));
+    function getMoveSpeed() {
+      return 7.5 + (state.speedLv - 1) * 1.5;
+    }
+
+    function getCollectPower() {
+      return TOOL_MULTIPLIERS[state.tool] * state.toolLv;
+    }
+
+    function getToolCost() {
+      return Math.round(20 * Math.pow(1.45, state.toolLv - 1));
     }
 
     function getPriceCost() {
-      return Math.round(25 * Math.pow(1.5, state.priceLv - 1));
+      return Math.round(30 * Math.pow(1.5, state.priceLv - 1));
+    }
+
+    function getCapCost() {
+      return Math.round(25 * Math.pow(1.45, state.capLv - 1));
+    }
+
+    function getSpeedCost() {
+      return Math.round(35 * Math.pow(1.45, state.speedLv - 1));
     }
 
     function getAutoCost() {
       return Math.round(50 * Math.pow(1.6, state.autoLv));
     }
 
-    function spawnFloatingText(x, y, text, color = "#7dd3fc") {
-      const el = document.createElement("div");
-      el.className = "floating-text";
-      el.textContent = text;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      el.style.color = color;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 750);
+    function getClearedCount() {
+      return snowPiles.filter((p) => p.cleared).length;
     }
 
-    function collectSnow(amount, clientX, clientY) {
+    function collectNearbySnow() {
       if (state.finished) return;
-      const remaining = TOTAL_WORLD_SNOW - state.clearedSnow;
-      if (remaining <= 0) return;
+      const cap = getCapacity();
+      const freeSpace = cap - state.bag;
+      if (freeSpace <= 0) return;
 
-      const taken = Math.min(amount, remaining);
-      state.clearedSnow += taken;
-      state.bag += taken;
+      const reach = state.tool === "plow" ? 4.2 : state.tool === "shovel" ? 3.5 : 3.0;
+      let nearest = null;
+      let bestDist = Infinity;
 
-      if (clientX !== undefined && clientY !== undefined) {
-        spawnFloatingText(clientX - 18, clientY - 12, `+${taken} kg`);
+      for (const p of snowPiles) {
+        if (p.cleared) continue;
+        const d = Math.hypot(p.x - player.position.x, p.z - player.position.z);
+        if (d <= reach && d < bestDist) {
+          bestDist = d;
+          nearest = p;
+        }
       }
 
+      if (!nearest) return;
+
+      const power = getCollectPower();
+      const taken = Math.min(power, nearest.snow, freeSpace);
+      nearest.snow -= taken;
+      state.bag += taken;
+
+      if (nearest.snow <= 0) {
+        nearest.snow = 0;
+        nearest.cleared = true;
+        scene.remove(nearest.mesh);
+      } else {
+        const scale = Math.max(0.25, nearest.snow / nearest.maxSnow);
+        nearest.mesh.scale.set(scale, scale, scale);
+        nearest.mesh.position.y = 0.45 * scale;
+      }
+
+      // Qo'l/asbob silkinish animatsiyasi
+      toolMesh.rotation.x = -0.7;
+      setTimeout(() => { toolMesh.rotation.x = 0; }, 120);
+
       checkWin();
-      render();
+      updateUI();
     }
 
-    function sellSnow() {
+    function sellBagSnow() {
       if (state.bag <= 0) return;
-      const earned = state.bag * getSnowPrice();
-      state.money += earned;
+      state.money += state.bag * getSnowPrice();
       state.bag = 0;
-
-      const rect = sellBtn.getBoundingClientRect();
-      spawnFloatingText(rect.left + rect.width / 2 - 20, rect.top - 8, `+${earned} so‘m`, "#6ee7b7");
-      render();
+      updateUI();
     }
 
     function checkWin() {
-      if (state.clearedSnow >= TOTAL_WORLD_SNOW && !state.finished) {
-        state.clearedSnow = TOTAL_WORLD_SNOW;
+      const cleared = getClearedCount();
+      if (cleared >= TOTAL_PILES && !state.finished) {
         state.finished = true;
-        if (state.bag > 0) {
-          state.money += state.bag * getSnowPrice();
-          state.bag = 0;
-        }
-        winSummary.textContent = `Butun Yer shari qordan 100% tozalandi! Yakuniy mablag‘: ${state.money} so‘m. O‘yin tugadi.`;
-        winModal.classList.add("active");
+        state.autoActive = false;
+        sellBagSnow();
+        document.getElementById("winSummaryTxt").textContent =
+          `Butun Yer qordan 100% tozalandi! Yakuniy mablag‘: ${state.money} so‘m. O‘yin tugadi!`;
+        document.getElementById("winModal").classList.add("open");
       }
     }
 
-    function resetGame() {
+    function resetAll() {
       state.money = 0;
       state.bag = 0;
-      state.clearedSnow = 0;
-      state.shovelLv = 1;
+      state.tool = "hand";
+      state.toolLv = 1;
       state.priceLv = 1;
+      state.capLv = 1;
+      state.speedLv = 1;
       state.autoLv = 0;
+      state.autoActive = false;
       state.finished = false;
-      winModal.classList.remove("active");
-      render();
+      state.velY = 0;
+      state.isGrounded = true;
+      player.position.set(0, 0, 6);
+      createSnowPiles();
+      document.getElementById("winModal").classList.remove("open");
+      updateUI();
     }
 
-    function render() {
-      const pct = Math.min(100, Math.round((state.clearedSnow / TOTAL_WORLD_SNOW) * 100));
-      const remaining = Math.max(0, TOTAL_WORLD_SNOW - state.clearedSnow);
-      const sellValue = state.bag * getSnowPrice();
+    function updateUI() {
+      const cleared = getClearedCount();
+      const pct = Math.min(100, Math.round((cleared / TOTAL_PILES) * 100));
+      const ratio = cleared / TOTAL_PILES;
 
-      moneyEl.textContent = `${state.money}`;
-      bagEl.textContent = `${state.bag} kg`;
-      percentEl.textContent = `${pct}%`;
-      progressBar.style.width = `${pct}%`;
+      snowSheetMat.opacity = Math.max(0, 0.92 * (1 - ratio));
 
-      // Qor qatlami tozalanishi bilan ko‘rinishining kamayishi
-      snowCap.style.opacity = `${Math.max(0, 1 - state.clearedSnow / TOTAL_WORLD_SNOW)}`;
+      document.getElementById("pctText").textContent = `${pct}%`;
+      document.getElementById("pctBar").style.width = `${pct}%`;
+      document.getElementById("snowCountText").textContent =
+        `${cleared} / ${TOTAL_PILES} uyumi · Savat: ${state.bag}/${getCapacity()} kg`;
 
-      earthActionLabel.textContent = remaining > 0
-        ? `Qor tozala! (${remaining} kg qoldi)`
-        : "Yer tozalandi!";
+      document.getElementById("moneyText").textContent = `${state.money} so‘m`;
+      document.getElementById("lvlText").textContent =
+        `LVL ${getLevel()} · Narx: ${getSnowPrice()} so‘m/kg`;
 
-      sellBtn.textContent = `Qorni sot (+${sellValue})`;
+      const sellBtn = document.getElementById("sellBtn");
+      sellBtn.textContent = `Qorni sot (+${state.bag * getSnowPrice()})`;
       sellBtn.disabled = state.bag <= 0;
 
-      const shovelCost = getShovelCost();
-      shovelTitle.textContent = `Kurak (${state.shovelLv}-daraja)`;
-      shovelDesc.textContent = `Har bosishda +${getShovelPower()} kg qor oladi`;
-      buyShovelBtn.textContent = `${shovelCost} so‘m`;
-      buyShovelBtn.disabled = state.money < shovelCost || state.finished;
+      document.getElementById("handPowerTxt").textContent = `+${1 * state.toolLv} kg`;
+      document.getElementById("bucketPowerTxt").textContent = `+${3 * state.toolLv} kg`;
+      document.getElementById("shovelPowerTxt").textContent = `+${7 * state.toolLv} kg`;
+      document.getElementById("plowPowerTxt").textContent = `+${15 * state.toolLv} kg`;
 
-      const priceCost = getPriceCost();
-      priceTitle.textContent = `Qor narxi (${state.priceLv}-daraja)`;
-      priceDesc.textContent = `1 kg qor = ${getSnowPrice()} so‘m`;
-      buyPriceBtn.textContent = `${priceCost} so‘m`;
-      buyPriceBtn.disabled = state.money < priceCost || state.finished;
+      document.querySelectorAll(".dock-item[data-tool]").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.tool === state.tool);
+      });
 
-      const autoCost = getAutoCost();
-      autoTitle.textContent = `Avto-tozalagich (${state.autoLv}-daraja)`;
-      autoDesc.textContent = `Har soniyada ${getAutoPower()} kg avtomatik oladi`;
-      buyAutoBtn.textContent = `${autoCost} so‘m`;
-      buyAutoBtn.disabled = state.money < autoCost || state.finished;
+      const autoBtn = document.getElementById("autoBtn");
+      autoBtn.classList.toggle("active-auto", state.autoActive);
+      document.getElementById("autoStateTxt").textContent = state.autoActive ? "ON" : "OFF";
+
+      // Yangilash tugmalari
+      const tCost = getToolCost();
+      document.getElementById("upgToolTitle").textContent = `Asbob kuchi (${state.toolLv}-daraja)`;
+      document.getElementById("upgToolDesc").textContent = `Hozirgi olish: +${getCollectPower()} kg`;
+      const buyToolBtn = document.getElementById("buyToolBtn");
+      buyToolBtn.textContent = `${tCost} so‘m`;
+      buyToolBtn.disabled = state.money < tCost || state.finished;
+
+      const pCost = getPriceCost();
+      document.getElementById("upgPriceTitle").textContent = `Qor narxi (${state.priceLv}-daraja)`;
+      document.getElementById("upgPriceDesc").textContent = `1 kg qor = ${getSnowPrice()} so‘m`;
+      const buyPriceBtn = document.getElementById("buyPriceBtn");
+      buyPriceBtn.textContent = `${pCost} so‘m`;
+      buyPriceBtn.disabled = state.money < pCost || state.finished;
+
+      const cCost = getCapCost();
+      document.getElementById("upgCapTitle").textContent = `Savat sig‘imi (${state.capLv}-daraja)`;
+      document.getElementById("upgCapDesc").textContent = `Sig‘im: ${getCapacity()} kg`;
+      const buyCapBtn = document.getElementById("buyCapBtn");
+      buyCapBtn.textContent = `${cCost} so‘m`;
+      buyCapBtn.disabled = state.money < cCost || state.finished;
+
+      // Mahorat tugmalari
+      const sCost = getSpeedCost();
+      document.getElementById("skSpeedTitle").textContent = `Yurish tezligi (${state.speedLv}-daraja)`;
+      const buySpeedBtn = document.getElementById("buySpeedBtn");
+      buySpeedBtn.textContent = `${sCost} so‘m`;
+      buySpeedBtn.disabled = state.money < sCost || state.finished;
+
+      const aCost = getAutoCost();
+      document.getElementById("skAutoTitle").textContent = `Avto-tozalash (${state.autoLv}-daraja)`;
+      document.getElementById("skAutoDesc").textContent =
+        state.autoLv > 0 ? `AVTO yoqilganda ishlaydi` : `Avval 1-darajani oling`;
+      const buyAutoSkillBtn = document.getElementById("buyAutoSkillBtn");
+      buyAutoSkillBtn.textContent = `${aCost} so‘m`;
+      buyAutoSkillBtn.disabled = state.money < aCost || state.finished;
     }
 
-    earthBtn.addEventListener("click", (e) => {
-      collectSnow(getShovelPower(), e.clientX, e.clientY);
+    // Klaviatura (WASD + Space)
+    const keys = {};
+    window.addEventListener("keydown", (e) => { keys[e.code] = true; });
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    // Joystik boshqaruvi
+    const joyZone = document.getElementById("joyZone");
+    const joyKnob = document.getElementById("joyKnob");
+    let joyActive = false;
+    let joyId = null;
+    let joyX = 0;
+    let joyY = 0;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = 36;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyX = dx / maxR;
+      joyY = dy / maxR;
+    }
+
+    joyZone.addEventListener("pointerdown", (e) => {
+      joyActive = true;
+      joyId = e.pointerId;
+      joyZone.setPointerCapture(joyId);
+      updateJoystick(e.clientX, e.clientY);
     });
 
-    sellBtn.addEventListener("click", sellSnow);
-    resetBtn.addEventListener("click", resetGame);
-    playAgainBtn.addEventListener("click", resetGame);
-
-    buyShovelBtn.addEventListener("click", () => {
-      const cost = getShovelCost();
-      if (state.money >= cost && !state.finished) {
-        state.money -= cost;
-        state.shovelLv += 1;
-        render();
+    joyZone.addEventListener("pointermove", (e) => {
+      if (joyActive && e.pointerId === joyId) {
+        updateJoystick(e.clientX, e.clientY);
       }
     });
 
-    buyPriceBtn.addEventListener("click", () => {
-      const cost = getPriceCost();
-      if (state.money >= cost && !state.finished) {
-        state.money -= cost;
-        state.priceLv += 1;
-        render();
+    function resetJoystick() {
+      joyActive = false;
+      joyId = null;
+      joyX = 0;
+      joyY = 0;
+      joyKnob.style.transform = "translate(0px, 0px)";
+    }
+
+    joyZone.addEventListener("pointerup", resetJoystick);
+    joyZone.addEventListener("pointercancel", resetJoystick);
+
+    // Ekranni surib kamerani aylantirish
+    let lookActive = false;
+    let lookId = null;
+    let lastLookX = 0;
+    let lastLookY = 0;
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (joyActive) return;
+      lookActive = true;
+      lookId = e.pointerId;
+      lastLookX = e.clientX;
+      lastLookY = e.clientY;
+    });
+
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      if (!lookActive || e.pointerId !== lookId) return;
+      const dx = e.clientX - lastLookX;
+      const dy = e.clientY - lastLookY;
+      lastLookX = e.clientX;
+      lastLookY = e.clientY;
+      state.camYaw -= dx * 0.006;
+      state.camPitch = Math.max(0.18, Math.min(1.05, state.camPitch + dy * 0.005));
+    });
+
+    renderer.domElement.addEventListener("pointerup", () => { lookActive = false; });
+    renderer.domElement.addEventListener("pointercancel", () => { lookActive = false; });
+
+    // Tugmalar
+    document.getElementById("collectBtn").addEventListener("click", collectNearbySnow);
+    document.getElementById("sellBtn").addEventListener("click", sellBagSnow);
+    document.getElementById("resetGameBtn").addEventListener("click", resetAll);
+    document.getElementById("winRestartBtn").addEventListener("click", resetAll);
+
+    document.getElementById("helpBtn").addEventListener("click", () => {
+      const hb = document.getElementById("hintBanner");
+      hb.style.opacity = "1";
+      setTimeout(() => { hb.style.opacity = "0"; }, 2600);
+    });
+    setTimeout(() => {
+      document.getElementById("hintBanner").style.opacity = "0";
+    }, 3800);
+
+    document.getElementById("jumpBtn").addEventListener("click", () => {
+      if (state.isGrounded && !state.finished) {
+        state.velY = 7.2;
+        state.isGrounded = false;
       }
     });
 
-    buyAutoBtn.addEventListener("click", () => {
-      const cost = getAutoCost();
-      if (state.money >= cost && !state.finished) {
-        state.money -= cost;
-        state.autoLv += 1;
-        render();
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      if (state.finished) return;
+      if (state.autoLv <= 0) {
+        document.getElementById("skillModal").classList.add("open");
+        return;
+      }
+      state.autoActive = !state.autoActive;
+      updateUI();
+    });
+
+    document.querySelectorAll(".dock-item[data-tool]").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.tool = el.dataset.tool;
+        updateUI();
+      });
+    });
+
+    document.getElementById("openUpgradeBtn").addEventListener("click", () => {
+      updateUI();
+      document.getElementById("upgradeModal").classList.add("open");
+    });
+    document.getElementById("closeUpgradeBtn").addEventListener("click", () => {
+      document.getElementById("upgradeModal").classList.remove("open");
+    });
+
+    document.getElementById("openSkillBtn").addEventListener("click", () => {
+      updateUI();
+      document.getElementById("skillModal").classList.add("open");
+    });
+    document.getElementById("closeSkillBtn").addEventListener("click", () => {
+      document.getElementById("skillModal").classList.remove("open");
+    });
+
+    document.getElementById("buyToolBtn").addEventListener("click", () => {
+      const c = getToolCost();
+      if (state.money >= c) { state.money -= c; state.toolLv++; updateUI(); }
+    });
+    document.getElementById("buyPriceBtn").addEventListener("click", () => {
+      const c = getPriceCost();
+      if (state.money >= c) { state.money -= c; state.priceLv++; updateUI(); }
+    });
+    document.getElementById("buyCapBtn").addEventListener("click", () => {
+      const c = getCapCost();
+      if (state.money >= c) { state.money -= c; state.capLv++; updateUI(); }
+    });
+    document.getElementById("buySpeedBtn").addEventListener("click", () => {
+      const c = getSpeedCost();
+      if (state.money >= c) { state.money -= c; state.speedLv++; updateUI(); }
+    });
+    document.getElementById("buyAutoSkillBtn").addEventListener("click", () => {
+      const c = getAutoCost();
+      if (state.money >= c) {
+        state.money -= c;
+        state.autoLv++;
+        state.autoActive = true;
+        updateUI();
       }
     });
 
+    // Avto-rejim (har 0.5 soniyada yaqin qorni yig'adi)
     setInterval(() => {
-      const autoAmt = getAutoPower();
-      if (autoAmt > 0 && !state.finished) {
-        collectSnow(autoAmt);
+      if (state.autoActive && state.autoLv > 0 && !state.finished) {
+        for (let i = 0; i < state.autoLv; i++) {
+          collectNearbySnow();
+        }
       }
-    }, 1000);
+    }, 500);
 
-    render();
+    // Asosiy 3D sikl
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!state.finished) {
+        let moveForward = -joyY;
+        let moveRight = joyX;
+        if (keys["KeyW"] || keys["ArrowUp"]) moveForward += 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) moveForward -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) moveRight += 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) moveRight -= 1;
+        if (keys["Space"] && state.isGrounded) {
+          state.velY = 7.2;
+          state.isGrounded = false;
+        }
+
+        const len = Math.hypot(moveForward, moveRight);
+        if (len > 0.05) {
+          const nf = moveForward / Math.max(1, len);
+          const nr = moveRight / Math.max(1, len);
+
+          const forwardVec = new THREE.Vector3(-Math.sin(state.camYaw), 0, -Math.cos(state.camYaw));
+          const rightVec = new THREE.Vector3(Math.cos(state.camYaw), 0, -Math.sin(state.camYaw));
+
+          const dir = new THREE.Vector3()
+            .addScaledVector(forwardVec, nf)
+            .addScaledVector(rightVec, nr);
+
+          player.position.addScaledVector(dir, getMoveSpeed() * dt);
+
+          // Maydon chegarasida ushlab turish
+          const rDist = Math.hypot(player.position.x, player.position.z);
+          if (rDist > 33.5) {
+            player.position.x = (player.position.x / rDist) * 33.5;
+            player.position.z = (player.position.z / rDist) * 33.5;
+          }
+
+          player.rotation.y = Math.atan2(dir.x, dir.z);
+        }
+
+        // Sakrash fizikasi
+        if (!state.isGrounded || state.velY !== 0) {
+          player.position.y += state.velY * dt;
+          state.velY -= 19.5 * dt;
+          if (player.position.y <= 0) {
+            player.position.y = 0;
+            state.velY = 0;
+            state.isGrounded = true;
+          }
+        }
+      }
+
+      // Kamerani personaj ortidan kuzatish
+      const dist = 9.5;
+      const camX = player.position.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * dist;
+      const camY = player.position.y + Math.sin(state.camPitch) * dist + 1.2;
+      const camZ = player.position.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * dist;
+
+      camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.18);
+      camera.lookAt(player.position.x, player.position.y + 1.4, player.position.z);
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    createSnowPiles();
+    updateUI();
+    animate(performance.now());
   </script>
 </body>
 </html>
