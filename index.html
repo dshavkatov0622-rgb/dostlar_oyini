@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Yer Qor Tozalovchi 3D</title>
+  <title>Qor Tozalash 3D — Texnika va Sotuv</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
@@ -21,19 +21,18 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0b1320;
+      background: #091322;
       color: #f8fafc;
     }
 
-    #canvas-wrap {
+    #view3d {
       position: fixed;
       inset: 0;
       z-index: 1;
       touch-action: none;
     }
 
-    /* Yuqori HUD panel */
-    .hud-top {
+    .top-bar {
       position: fixed;
       top: 10px;
       left: 10px;
@@ -46,139 +45,126 @@
       pointer-events: none;
     }
 
-    .hud-left {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .panel-box {
+      background: rgba(10, 20, 36, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 8px 12px;
+      backdrop-filter: blur(8px);
       pointer-events: auto;
     }
 
-    .mini-btns {
-      display: flex;
-      gap: 6px;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(15, 23, 42, 0.78);
-      color: #fff;
-      font-weight: 800;
+    .mission-title {
       font-size: 13px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .progress-box {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 12px;
-      padding: 7px 10px;
-      min-width: 175px;
-      backdrop-filter: blur(6px);
-    }
-
-    .progress-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
       font-weight: 800;
-      margin-bottom: 5px;
+      color: #e0f2fe;
     }
 
-    .bar-bg {
-      width: 100%;
-      height: 10px;
+    .mission-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .prog-track {
+      width: 165px;
+      height: 8px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.14);
+      background: rgba(255, 255, 255, 0.14);
       overflow: hidden;
+      margin-top: 6px;
     }
 
-    .bar-fill {
+    .prog-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #34d399);
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
       transition: width 0.2s ease;
     }
 
-    .hud-right {
+    .right-stats {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 6px;
-      pointer-events: auto;
     }
 
-    .stat-pill {
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 14px;
-      padding: 8px 12px;
-      text-align: right;
-      backdrop-filter: blur(6px);
-    }
-
-    .money-val {
-      font-size: 18px;
+    .balance-val {
+      font-size: 17px;
       font-weight: 900;
       color: #facc15;
     }
 
-    .sub-val {
-      font-size: 11px;
-      color: #cbd5e1;
-      font-weight: 700;
+    .cargo-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
       margin-top: 2px;
     }
 
-    .sell-float-btn {
+    .action-row {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .btn-sell {
       border: none;
-      border-radius: 12px;
+      border-radius: 11px;
       padding: 8px 12px;
       font-size: 12px;
       font-weight: 800;
       background: linear-gradient(135deg, #10b981, #059669);
       color: #fff;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
     }
 
-    .sell-float-btn:disabled {
+    .btn-sell:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    /* Markaziy qisqa ko'rsatma */
-    .hint-banner {
-      position: fixed;
-      top: 52%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 9;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 12px;
-      padding: 8px 14px;
+    .btn-reset {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 8px 10px;
       font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      cursor: pointer;
     }
 
-    /* Joystik (chap past) */
-    .joystick-zone {
+    .toast-msg {
+      position: fixed;
+      top: 118px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(16, 185, 129, 0.92);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+    }
+
+    .joy-wrap {
       position: fixed;
       left: 16px;
-      bottom: 86px;
-      width: 118px;
-      height: 118px;
+      bottom: 84px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.5);
       border: 2px solid rgba(255, 255, 255, 0.25);
       z-index: 10;
       display: flex;
@@ -187,82 +173,32 @@
       touch-action: none;
     }
 
-    .joystick-knob {
-      width: 48px;
-      height: 48px;
+    .joy-stick {
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #4ade80, #16a34a);
-      border: 2px solid rgba(255,255,255,0.65);
-      box-shadow: 0 6px 14px rgba(0,0,0,0.4);
-      transform: translate(0px, 0px);
+      background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7);
+      border: 2px solid rgba(255, 255, 255, 0.7);
       pointer-events: none;
     }
 
-    .joy-label {
+    .dig-wrap {
       position: fixed;
-      left: 54px;
-      bottom: 66px;
+      right: 16px;
+      bottom: 86px;
       z-index: 10;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #e2e8f0;
-      pointer-events: none;
-    }
-
-    /* O'ng harakat tugmalari */
-    .action-cluster {
-      position: fixed;
-      right: 14px;
-      bottom: 84px;
-      z-index: 10;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
-    .side-stack {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 8px;
-      align-items: center;
     }
 
-    .round-sub {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.45);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
-    }
-
-    .btn-auto {
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-    }
-
-    .btn-auto.active-auto {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.7);
-    }
-
-    .btn-jump {
-      background: rgba(30, 41, 59, 0.88);
-    }
-
-    .big-collect {
+    .btn-dig {
       width: 82px;
       height: 82px;
       border-radius: 50%;
-      border: 3px solid rgba(255,255,255,0.65);
-      background: radial-gradient(circle at 35% 30%, #4ade80, #15803d);
+      border: 3px solid rgba(255, 255, 255, 0.65);
+      background: radial-gradient(circle at 35% 30%, #f59e0b, #d97706);
       color: #fff;
       font-size: 12px;
       font-weight: 900;
@@ -271,142 +207,127 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 24px rgba(21, 128, 61, 0.5);
+      box-shadow: 0 10px 22px rgba(217, 119, 6, 0.45);
     }
 
-    .big-collect:active {
+    .btn-dig:active {
       transform: scale(0.94);
     }
 
-    /* Pastki asboblar va menyu paneli */
-    .dock-bottom {
+    .bottom-menus {
       position: fixed;
       left: 8px;
       right: 8px;
       bottom: 8px;
       z-index: 10;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
     }
 
-    .dock-item {
-      background: rgba(15, 23, 42, 0.86);
-      border: 1.5px solid rgba(255,255,255,0.22);
-      border-radius: 12px;
-      padding: 6px 4px;
+    .menu-tab {
+      background: rgba(10, 20, 36, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 13px;
+      padding: 8px 6px;
       color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 2px;
-      min-height: 52px;
     }
 
-    .dock-item.selected {
-      border-color: #4ade80;
-      background: rgba(20, 83, 45, 0.78);
-    }
-
-    .dock-item.upgrade-tab {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      border-color: rgba(147, 197, 253, 0.6);
-    }
-
-    .dock-item.skill-tab {
-      background: linear-gradient(135deg, #7c3aed, #5b21b6);
-      border-color: rgba(196, 181, 253, 0.6);
-    }
-
-    .dock-title {
+    .menu-tab span {
       font-size: 10px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .dock-sub {
-      font-size: 9px;
-      color: #cbd5e1;
+      color: #94a3b8;
       font-weight: 700;
     }
 
-    /* Modal oynalar (Yangilash, Mahorat, G'alaba) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      z-index: 30;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+    .menu-tab.active-tab {
+      border-color: #38bdf8;
+      background: rgba(2, 132, 199, 0.28);
     }
 
-    .modal-backdrop.open {
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 25;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .drawer-backdrop.open {
       display: flex;
     }
 
-    .modal-box {
+    .drawer-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 460px;
       background: #0f172a;
-      border: 1px solid rgba(255,255,255,0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 20px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      max-height: 75vh;
+      overflow-y: auto;
     }
 
-    .modal-head {
+    .drawer-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .modal-head h3 {
+    .drawer-head h3 {
       margin: 0;
       font-size: 16px;
     }
 
-    .close-x {
+    .drawer-close {
       border: none;
-      background: rgba(255,255,255,0.12);
+      background: rgba(255, 255, 255, 0.12);
       color: #fff;
       width: 30px;
       height: 30px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .shop-row {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.14);
+    .item-row {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .shop-name {
+    .item-title {
       font-size: 13px;
       font-weight: 800;
     }
 
-    .shop-desc {
+    .item-desc {
       font-size: 11px;
       color: #94a3b8;
+      margin-top: 2px;
     }
 
-    .buy-pill {
+    .item-btn {
       border: none;
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 8px 12px;
       font-size: 11px;
       font-weight: 800;
       background: linear-gradient(135deg, #38bdf8, #2563eb);
@@ -415,186 +336,79 @@
       white-space: nowrap;
     }
 
-    .buy-pill:disabled {
+    .item-btn.equipped {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+    }
+
+    .item-btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
-    }
-
-    .win-box {
-      text-align: center;
-      padding: 20px 16px;
-    }
-
-    .win-box h2 {
-      margin: 0 0 8px;
-      color: #4ade80;
-      font-size: 22px;
-    }
-
-    .win-box p {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: #e2e8f0;
-      line-height: 1.45;
-    }
-
-    .restart-btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 13px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff;
-      cursor: pointer;
-      width: 100%;
     }
   </style>
 </head>
 <body>
-  <div id="canvas-wrap"></div>
+  <div id="view3d"></div>
 
-  <div class="hud-top">
-    <div class="hud-left">
-      <div class="mini-btns">
-        <button class="icon-btn" id="resetGameBtn" title="Qayta boshlash">↺</button>
-        <button class="icon-btn" id="helpBtn" title="Yordam">?</button>
-      </div>
-      <div class="progress-box">
-        <div class="progress-top">
-          <span>YER TOZALASH</span>
-          <span id="pctText">0%</span>
-        </div>
-        <div class="bar-bg">
-          <div class="bar-fill" id="pctBar"></div>
-        </div>
-        <div class="sub-val" id="snowCountText">0 / 120 uyumi · Savat: 0 kg</div>
+  <div class="top-bar">
+    <div class="panel-box">
+      <div class="mission-title">Ko‘chani tozalang</div>
+      <div class="mission-sub" id="cleanInfo">Tozalangan: 0% · Qor: 0 / 1260 kg</div>
+      <div class="prog-track">
+        <div class="prog-fill" id="cleanBar"></div>
       </div>
     </div>
 
-    <div class="hud-right">
-      <div class="stat-pill">
-        <div class="money-val" id="moneyText">0 so‘m</div>
-        <div class="sub-val" id="lvlText">LVL 1 · Narx: 2 so‘m/kg</div>
+    <div class="right-stats">
+      <div class="panel-box" style="text-align: right;">
+        <div class="balance-val" id="moneyDisp">0 so‘m</div>
+        <div class="cargo-val" id="cargoDisp">Yuk: 0 / 80 kg</div>
       </div>
-      <button class="sell-float-btn" id="sellBtn">Qorni sot (+0)</button>
-    </div>
-  </div>
-
-  <div class="hint-banner" id="hintBanner">
-    Chapda suring: yurish · O‘ngda suring: qarash · Qor yonida OLISH ni bosing
-  </div>
-
-  <div class="joystick-zone" id="joyZone">
-    <div class="joystick-knob" id="joyKnob"></div>
-  </div>
-  <div class="joy-label">YURISH</div>
-
-  <div class="action-cluster">
-    <div class="side-stack">
-      <button class="round-sub btn-auto" id="autoBtn">
-        <span>AVTO</span>
-        <span id="autoStateTxt">OFF</span>
-      </button>
-      <button class="round-sub btn-jump" id="jumpBtn">
-        <span>↑</span>
-        <span>SAKRASH</span>
-      </button>
-    </div>
-    <button class="big-collect" id="collectBtn">
-      <span>❄</span>
-      <span>OLISH</span>
-    </button>
-  </div>
-
-  <div class="dock-bottom">
-    <button class="dock-item selected" data-tool="hand" id="toolHand">
-      <span class="dock-title">Qo‘l</span>
-      <span class="dock-sub" id="handPowerTxt">+1 kg</span>
-    </button>
-    <button class="dock-item" data-tool="bucket" id="toolBucket">
-      <span class="dock-title">Chelak</span>
-      <span class="dock-sub" id="bucketPowerTxt">+3 kg</span>
-    </button>
-    <button class="dock-item" data-tool="shovel" id="toolShovel">
-      <span class="dock-title">Kurak</span>
-      <span class="dock-sub" id="shovelPowerTxt">+7 kg</span>
-    </button>
-    <button class="dock-item" data-tool="plow" id="toolPlow">
-      <span class="dock-title">Buldozer</span>
-      <span class="dock-sub" id="plowPowerTxt">+15 kg</span>
-    </button>
-    <button class="dock-item upgrade-tab" id="openUpgradeBtn">
-      <span class="dock-title">YANGILASH</span>
-      <span class="dock-sub">Kuch/Narx</span>
-    </button>
-    <button class="dock-item skill-tab" id="openSkillBtn">
-      <span class="dock-title">MAHORAT</span>
-      <span class="dock-sub">Tezlik/Avto</span>
-    </button>
-  </div>
-
-  <!-- Yangilash modali -->
-  <div class="modal-backdrop" id="upgradeModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>YANGILASH</h3>
-        <button class="close-x" id="closeUpgradeBtn">✕</button>
-      </div>
-      <div class="shop-row">
-        <div>
-          <div class="shop-name" id="upgToolTitle">Asbob kuchi (1-daraja)</div>
-          <div class="shop-desc" id="upgToolDesc">Qor yig‘ish kuchini oshiradi</div>
-        </div>
-        <button class="buy-pill" id="buyToolBtn">20 so‘m</button>
-      </div>
-      <div class="shop-row">
-        <div>
-          <div class="shop-name" id="upgPriceTitle">Qor narxi (1-daraja)</div>
-          <div class="shop-desc" id="upgPriceDesc">1 kg qor sotuv narxini oshiradi</div>
-        </div>
-        <button class="buy-pill" id="buyPriceBtn">30 so‘m</button>
-      </div>
-      <div class="shop-row">
-        <div>
-          <div class="shop-name" id="upgCapTitle">Savat sig‘imi (1-daraja)</div>
-          <div class="shop-desc" id="upgCapDesc">Sig‘im: 50 kg</div>
-        </div>
-        <button class="buy-pill" id="buyCapBtn">25 so‘m</button>
+      <div class="action-row">
+        <button class="btn-sell" id="sellCargoBtn">Sotish (+0)</button>
+        <button class="btn-reset" id="resetBtn">↺</button>
       </div>
     </div>
   </div>
 
-  <!-- Mahorat modali -->
-  <div class="modal-backdrop" id="skillModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>MAHORAT</h3>
-        <button class="close-x" id="closeSkillBtn">✕</button>
-      </div>
-      <div class="shop-row">
-        <div>
-          <div class="shop-name" id="skSpeedTitle">Yurish tezligi (1-daraja)</div>
-          <div class="shop-desc">3D maydonda tezroq yurasiz</div>
-        </div>
-        <button class="buy-pill" id="buySpeedBtn">35 so‘m</button>
-      </div>
-      <div class="shop-row">
-        <div>
-          <div class="shop-name" id="skAutoTitle">Avto-tozalash kuchi (0-daraja)</div>
-          <div class="shop-desc" id="skAutoDesc">AVTO yoqilganda yaqin qorni oladi</div>
-        </div>
-        <button class="buy-pill" id="buyAutoSkillBtn">50 so‘m</button>
-      </div>
-    </div>
+  <div class="toast-msg" id="toastMsg">Sotildi!</div>
+
+  <div class="joy-wrap" id="joyWrap">
+    <div class="joy-stick" id="joyStick"></div>
   </div>
 
-  <!-- G'alaba / O'yin tugashi modali -->
-  <div class="modal-backdrop" id="winModal">
-    <div class="modal-box win-box">
-      <h2>YER QORDAN TOZALANDI!</h2>
-      <p id="winSummaryTxt">Barcha 120 ta qor uyumi tozalandi. O‘yin yakunlandi!</p>
-      <button class="restart-btn" id="winRestartBtn">Qayta boshlash</button>
+  <div class="dig-wrap">
+    <button class="btn-dig" id="digBtn">
+      <span>⛏</span>
+      <span>KURASH</span>
+    </button>
+  </div>
+
+  <div class="bottom-menus">
+    <button class="menu-tab active-tab" id="tabShovel">
+      KURAK
+      <span id="tabShovelSub">1-daraja (+3)</span>
+    </button>
+    <button class="menu-tab" id="tabTech">
+      TEXNIKA
+      <span id="tabTechSub">1-daraja</span>
+    </button>
+    <button class="menu-tab" id="tabShop">
+      DO‘KON
+      <span id="tabShopSub">1 so‘m/kg</span>
+    </button>
+    <button class="menu-tab" id="tabSellMenu">
+      SOTUV
+      <span id="tabSellSub">+0</span>
+    </button>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <div class="drawer-card">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">Menyu</h3>
+        <button class="drawer-close" id="drawerClose">✕</button>
+      </div>
+      <div id="drawerBody" style="display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
   </div>
 
@@ -605,582 +419,541 @@
       tg.expand();
     }
 
-    // Three.js sahna sozlamalari
-    const container = document.getElementById("canvas-wrap");
+    const wrap = document.getElementById("view3d");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x132238);
-    scene.fog = new THREE.Fog(0x132238, 28, 75);
+    scene.background = new THREE.Color(0x9fb8cf);
+    scene.fog = new THREE.Fog(0x9fb8cf, 35, 95);
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 160);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
-    container.appendChild(renderer.domElement);
+    wrap.appendChild(renderer.domElement);
 
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.15);
-    scene.add(hemiLight);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.15));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.15);
+    sun.position.set(22, 34, 18);
+    sun.castShadow = true;
+    scene.add(sun);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
-    dirLight.position.set(16, 26, 14);
-    dirLight.castShadow = true;
-    scene.add(dirLight);
+    const roadMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(44, 90),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 })
+    );
+    roadMesh.rotation.x = -Math.PI / 2;
+    roadMesh.receiveShadow = true;
+    scene.add(roadMesh);
 
-    // Yer yuzasi (tozalanadigan qor qoplami + ostidagi yer)
-    const groundGeo = new THREE.CircleGeometry(36, 64);
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.9 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    const snowSheetGeo = new THREE.CircleGeometry(34, 64);
-    const snowSheetMat = new THREE.MeshStandardMaterial({
+    const snowCarpetMat = new THREE.MeshStandardMaterial({
       color: 0xf8fafc,
-      roughness: 0.7,
+      roughness: 0.75,
       transparent: true,
-      opacity: 0.92
+      opacity: 0.94
     });
-    const snowSheet = new THREE.Mesh(snowSheetGeo, snowSheetMat);
-    snowSheet.rotation.x = -Math.PI / 2;
-    snowSheet.position.y = 0.02;
-    snowSheet.receiveShadow = true;
-    scene.add(snowSheet);
+    const snowCarpet = new THREE.Mesh(new THREE.PlaneGeometry(40, 84), snowCarpetMat);
+    snowCarpet.rotation.x = -Math.PI / 2;
+    snowCarpet.position.y = 0.02;
+    snowCarpet.receiveShadow = true;
+    scene.add(snowCarpet);
 
-    // Atrofdagi devor/panjara
-    const ringGeo = new THREE.RingGeometry(35.2, 36.2, 64);
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.05;
-    scene.add(ring);
+    const bldgMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+    for (let z = -34; z <= 34; z += 17) {
+      const leftB = new THREE.Mesh(new THREE.BoxGeometry(7, 8, 13), bldgMat);
+      leftB.position.set(-24, 4, z);
+      leftB.castShadow = true;
+      scene.add(leftB);
 
-    // 3D Personaj (tozalovchi)
-    const player = new THREE.Group();
-    const bodyMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.45, 0.52, 1.3, 16),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+      const rightB = new THREE.Mesh(new THREE.BoxGeometry(7, 8, 13), bldgMat);
+      rightB.position.set(24, 4, z);
+      rightB.castShadow = true;
+      scene.add(rightB);
+    }
+
+    // Ko'chadagi 3D sotuv nuqtasi (qabul maydonchasi va belgisi)
+    const sellStation = new THREE.Group();
+    const sellPad = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.6, 3.8, 0.16, 28),
+      new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        emissive: 0x065f46,
+        roughness: 0.4
+      })
     );
-    bodyMesh.position.y = 0.95;
-    bodyMesh.castShadow = true;
-    player.add(bodyMesh);
+    sellPad.position.y = 0.08;
+    sellPad.receiveShadow = true;
+    sellStation.add(sellPad);
 
-    const headMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.38, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0xfde68a })
+    const sellRing = new THREE.Mesh(
+      new THREE.RingGeometry(3.85, 4.25, 32),
+      new THREE.MeshStandardMaterial({
+        color: 0x34d399,
+        emissive: 0x10b981,
+        side: THREE.DoubleSide
+      })
     );
-    headMesh.position.y = 1.9;
-    headMesh.castShadow = true;
-    player.add(headMesh);
+    sellRing.rotation.x = -Math.PI / 2;
+    sellRing.position.y = 0.05;
+    sellStation.add(sellRing);
 
-    const capMesh = new THREE.Mesh(
-      new THREE.ConeGeometry(0.44, 0.35, 16),
-      new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+    const sellPost = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.12, 2.4, 12),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
     );
-    capMesh.position.y = 2.25;
-    player.add(capMesh);
+    sellPost.position.set(2.8, 1.2, 0);
+    sellPost.castShadow = true;
+    sellStation.add(sellPost);
 
-    // Qo'ldagi asbob ko'rinishi
-    const toolMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.25, 0.25, 0.9),
+    const sellSign = new THREE.Mesh(
+      new THREE.BoxGeometry(1.9, 0.85, 0.18),
+      new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x14532d })
+    );
+    sellSign.position.set(2.8, 2.35, 0);
+    sellSign.castShadow = true;
+    sellStation.add(sellSign);
+
+    sellStation.position.set(0, 0, 24);
+    scene.add(sellStation);
+
+    const worker = new THREE.Group();
+    const wBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 0.52, 1.35, 16),
+      new THREE.MeshStandardMaterial({ color: 0xea580c })
+    );
+    wBody.position.y = 0.95;
+    wBody.castShadow = true;
+    worker.add(wBody);
+
+    const wHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.36, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0xfcd34d })
+    );
+    wHead.position.y = 1.9;
+    wHead.castShadow = true;
+    worker.add(wHead);
+
+    const shovelGroup = new THREE.Group();
+    const shaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.05, 1.5, 10),
+      new THREE.MeshStandardMaterial({ color: 0x92400e })
+    );
+    shaft.position.set(0, 0, 0.45);
+    shaft.rotation.x = Math.PI / 2.6;
+    shovelGroup.add(shaft);
+
+    const blade = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 0.08, 0.48),
       new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
     );
-    toolMesh.position.set(0.55, 1.1, 0.45);
-    player.add(toolMesh);
+    blade.position.set(0, -0.25, 1.05);
+    shovelGroup.add(blade);
 
-    player.position.set(0, 0, 6);
-    scene.add(player);
+    shovelGroup.position.set(0.5, 1.15, 0.15);
+    worker.add(shovelGroup);
 
-    // Qor uyumlari (120 ta)
-    const TOTAL_PILES = 120;
-    const snowPiles = [];
-    const pileGeo = new THREE.ConeGeometry(1.15, 0.95, 10);
-    const pileMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
+    worker.position.set(0, 0, 16);
+    scene.add(worker);
 
-    function createSnowPiles() {
-      snowPiles.forEach((p) => scene.remove(p.mesh));
-      snowPiles.length = 0;
+    const techRig = new THREE.Group();
+    const truckBody = new THREE.Mesh(
+      new THREE.BoxGeometry(1.7, 1.1, 2.5),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 })
+    );
+    truckBody.position.set(0, 0.75, 0);
+    truckBody.castShadow = true;
+    techRig.add(truckBody);
 
-      for (let i = 0; i < TOTAL_PILES; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const radius = 2.5 + Math.sqrt(Math.random()) * 28.5;
-        const x = Math.cos(angle) * radius;
-        const z = Math.sin(angle) * radius;
-        const maxSnow = 10 + Math.floor(Math.random() * 11);
+    const trailerBox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.85, 0.95, 2.6),
+      new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.5 })
+    );
+    trailerBox.position.set(0, 0.7, -3.1);
+    trailerBox.castShadow = true;
+    techRig.add(trailerBox);
 
+    const trailerSnow = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.55, 2.3),
+      new THREE.MeshStandardMaterial({ color: 0xffffff })
+    );
+    trailerSnow.position.set(0, 1.25, -3.1);
+    trailerSnow.scale.set(1, 0.05, 1);
+    techRig.add(trailerSnow);
+
+    techRig.position.set(0, 0, 11);
+    scene.add(techRig);
+
+    const PILE_COUNT = 90;
+    const SNOW_PER_PILE = 14;
+    const piles = [];
+    const pileGeo = new THREE.ConeGeometry(1.25, 0.95, 10);
+    const pileMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+
+    function spawnPiles() {
+      piles.forEach((p) => scene.remove(p.mesh));
+      piles.length = 0;
+
+      for (let i = 0; i < PILE_COUNT; i++) {
+        const x = (Math.random() - 0.5) * 32;
+        const z = -34 + Math.random() * 50;
+        if (Math.hypot(x - sellStation.position.x, z - sellStation.position.z) < 5.2) {
+          i--;
+          continue;
+        }
         const mesh = new THREE.Mesh(pileGeo, pileMat.clone());
         mesh.position.set(x, 0.45, z);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         scene.add(mesh);
 
-        snowPiles.push({
+        piles.push({
           mesh,
           x,
           z,
-          snow: maxSnow,
-          maxSnow,
-          cleared: false
+          kg: SNOW_PER_PILE,
+          maxKg: SNOW_PER_PILE,
+          done: false
         });
       }
     }
 
-    // O'yin holati
-    const state = {
+    const TOTAL_SNOW_KG = PILE_COUNT * SNOW_PER_PILE;
+
+    const game = {
       money: 0,
-      bag: 0,
-      tool: "hand",
-      toolLv: 1,
+      cargo: 0,
+      shovelLv: 1,
+      techLv: 1,
       priceLv: 1,
       capLv: 1,
-      speedLv: 1,
-      autoLv: 0,
-      autoActive: false,
-      finished: false,
-      velY: 0,
-      isGrounded: true,
       camYaw: 0,
-      camPitch: 0.42
+      camPitch: 0.48
     };
 
-    const TOOL_MULTIPLIERS = {
-      hand: 1,
-      bucket: 3,
-      shovel: 7,
-      plow: 15
-    };
-
-    function getLevel() {
-      return 1 + Math.floor(state.money / 120);
-    }
-
-    function getSnowPrice() {
-      return 1 + state.priceLv;
+    function showToast(text) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1400);
     }
 
     function getCapacity() {
-      return 50 + (state.capLv - 1) * 40;
+      return 80 + (game.capLv - 1) * 50 + (game.techLv - 1) * 60;
     }
 
-    function getMoveSpeed() {
-      return 7.5 + (state.speedLv - 1) * 1.5;
+    function getPricePerKg() {
+      return 1 + (game.priceLv - 1) * 1;
     }
 
-    function getCollectPower() {
-      return TOOL_MULTIPLIERS[state.tool] * state.toolLv;
+    function getDigPower() {
+      return 3 + (game.shovelLv - 1) * 2 + (game.techLv - 1) * 2;
     }
 
-    function getToolCost() {
-      return Math.round(20 * Math.pow(1.45, state.toolLv - 1));
+    function getShovelCost() {
+      return Math.round(15 * Math.pow(1.6, game.shovelLv - 1));
+    }
+
+    function getTechCost() {
+      return Math.round(45 * Math.pow(1.75, game.techLv - 1));
     }
 
     function getPriceCost() {
-      return Math.round(30 * Math.pow(1.5, state.priceLv - 1));
+      return Math.round(20 * Math.pow(1.65, game.priceLv - 1));
     }
 
     function getCapCost() {
-      return Math.round(25 * Math.pow(1.45, state.capLv - 1));
+      return Math.round(18 * Math.pow(1.6, game.capLv - 1));
     }
 
-    function getSpeedCost() {
-      return Math.round(35 * Math.pow(1.45, state.speedLv - 1));
+    function getClearedKg() {
+      let left = 0;
+      for (const p of piles) {
+        if (!p.done) left += p.kg;
+      }
+      return TOTAL_SNOW_KG - left;
     }
 
-    function getAutoCost() {
-      return Math.round(50 * Math.pow(1.6, state.autoLv));
-    }
-
-    function getClearedCount() {
-      return snowPiles.filter((p) => p.cleared).length;
-    }
-
-    function collectNearbySnow() {
-      if (state.finished) return;
+    function digSnow() {
       const cap = getCapacity();
-      const freeSpace = cap - state.bag;
-      if (freeSpace <= 0) return;
+      if (game.cargo >= cap) return;
 
-      const reach = state.tool === "plow" ? 4.2 : state.tool === "shovel" ? 3.5 : 3.0;
-      let nearest = null;
-      let bestDist = Infinity;
+      const reach = 3.6 + (game.techLv - 1) * 0.35;
+      let target = null;
+      let best = Infinity;
 
-      for (const p of snowPiles) {
-        if (p.cleared) continue;
-        const d = Math.hypot(p.x - player.position.x, p.z - player.position.z);
-        if (d <= reach && d < bestDist) {
-          bestDist = d;
-          nearest = p;
+      for (const p of piles) {
+        if (p.done) continue;
+        const d = Math.hypot(p.x - worker.position.x, p.z - worker.position.z);
+        if (d <= reach && d < best) {
+          best = d;
+          target = p;
         }
       }
 
-      if (!nearest) return;
+      if (!target) return;
 
-      const power = getCollectPower();
-      const taken = Math.min(power, nearest.snow, freeSpace);
-      nearest.snow -= taken;
-      state.bag += taken;
+      const take = Math.min(getDigPower(), target.kg, cap - game.cargo);
+      target.kg -= take;
+      game.cargo += take;
 
-      if (nearest.snow <= 0) {
-        nearest.snow = 0;
-        nearest.cleared = true;
-        scene.remove(nearest.mesh);
+      if (target.kg <= 0) {
+        target.kg = 0;
+        target.done = true;
+        scene.remove(target.mesh);
       } else {
-        const scale = Math.max(0.25, nearest.snow / nearest.maxSnow);
-        nearest.mesh.scale.set(scale, scale, scale);
-        nearest.mesh.position.y = 0.45 * scale;
+        const s = Math.max(0.25, target.kg / target.maxKg);
+        target.mesh.scale.set(s, s, s);
+        target.mesh.position.y = 0.45 * s;
       }
 
-      // Qo'l/asbob silkinish animatsiyasi
-      toolMesh.rotation.x = -0.7;
-      setTimeout(() => { toolMesh.rotation.x = 0; }, 120);
-
-      checkWin();
-      updateUI();
+      shovelGroup.rotation.x = -0.65;
+      setTimeout(() => { shovelGroup.rotation.x = 0; }, 130);
+      refreshUI();
     }
 
-    function sellBagSnow() {
-      if (state.bag <= 0) return;
-      state.money += state.bag * getSnowPrice();
-      state.bag = 0;
-      updateUI();
+    function sellSnow(fromStation = false) {
+      if (game.cargo <= 0) return;
+      const earned = game.cargo * getPricePerKg();
+      game.money += earned;
+      game.cargo = 0;
+      refreshUI();
+      showToast(fromStation ? `Sotuv nuqtasida +${earned} so‘m!` : `+${earned} so‘m tushdi`);
     }
 
-    function checkWin() {
-      const cleared = getClearedCount();
-      if (cleared >= TOTAL_PILES && !state.finished) {
-        state.finished = true;
-        state.autoActive = false;
-        sellBagSnow();
-        document.getElementById("winSummaryTxt").textContent =
-          `Butun Yer qordan 100% tozalandi! Yakuniy mablag‘: ${state.money} so‘m. O‘yin tugadi!`;
-        document.getElementById("winModal").classList.add("open");
+    function resetWorld() {
+      game.money = 0;
+      game.cargo = 0;
+      game.shovelLv = 1;
+      game.techLv = 1;
+      game.priceLv = 1;
+      game.capLv = 1;
+      worker.position.set(0, 0, 16);
+      techRig.position.set(0, 0, 11);
+      spawnPiles();
+      refreshUI();
+    }
+
+    function refreshUI() {
+      const cleared = getClearedKg();
+      const pct = Math.min(100, Math.round((cleared / TOTAL_SNOW_KG) * 100));
+      snowCarpetMat.opacity = Math.max(0, 0.94 * (1 - pct / 100));
+
+      document.getElementById("cleanInfo").textContent =
+        `Tozalangan: ${pct}% · Qor: ${cleared} / ${TOTAL_SNOW_KG} kg`;
+      document.getElementById("cleanBar").style.width = `${pct}%`;
+
+      document.getElementById("moneyDisp").textContent = `${game.money.toLocaleString()} so‘m`;
+      document.getElementById("cargoDisp").textContent = `Yuk: ${game.cargo} / ${getCapacity()} kg`;
+
+      const sellBtn = document.getElementById("sellCargoBtn");
+      const earned = game.cargo * getPricePerKg();
+      sellBtn.textContent = `Sotish (+${earned})`;
+      sellBtn.disabled = game.cargo <= 0;
+
+      document.getElementById("tabShovelSub").textContent = `${game.shovelLv}-daraja (+${getDigPower()})`;
+      document.getElementById("tabTechSub").textContent = `${game.techLv}-daraja`;
+      document.getElementById("tabShopSub").textContent = `${getPricePerKg()} so‘m/kg`;
+      document.getElementById("tabSellSub").textContent = `+${earned}`;
+
+      const fillRatio = Math.min(1, game.cargo / Math.max(1, getCapacity()));
+      trailerSnow.scale.set(1, Math.max(0.05, fillRatio), 1);
+      trailerSnow.position.y = 1.0 + fillRatio * 0.35;
+
+      const techScale = 1 + (game.techLv - 1) * 0.08;
+      techRig.scale.set(techScale, techScale, techScale);
+    }
+
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const drawerBody = document.getElementById("drawerBody");
+
+    function openMenu(type) {
+      drawerBody.innerHTML = "";
+      if (type === "shovel") {
+        drawerTitle.textContent = "Kurak menyusi";
+        const cost = getShovelCost();
+        drawerBody.innerHTML = `
+          <div class="item-row">
+            <div>
+              <div class="item-title">Kurak kuchi (${game.shovelLv}-daraja)</div>
+              <div class="item-desc">Bir urishda ${getDigPower()} kg qor oladi (+2 kg/daraja)</div>
+            </div>
+            <button class="item-btn" id="upShovelAct" ${game.money < cost ? "disabled" : ""}>${cost} so‘m</button>
+          </div>
+        `;
+        document.getElementById("upShovelAct").onclick = () => {
+          if (game.money >= cost) { game.money -= cost; game.shovelLv++; refreshUI(); openMenu("shovel"); }
+        };
+      } else if (type === "tech") {
+        drawerTitle.textContent = "Texnika va Tirkama";
+        const cost = getTechCost();
+        drawerBody.innerHTML = `
+          <div class="item-row">
+            <div>
+              <div class="item-title">Ko‘k texnika va tirkama (${game.techLv}-daraja)</div>
+              <div class="item-desc">Har darajada +60 kg sig‘im va +2 kg kuch</div>
+            </div>
+            <button class="item-btn" id="upTechAct" ${game.money < cost ? "disabled" : ""}>${cost} so‘m</button>
+          </div>
+        `;
+        document.getElementById("upTechAct").onclick = () => {
+          if (game.money >= cost) { game.money -= cost; game.techLv++; refreshUI(); openMenu("tech"); }
+        };
+      } else if (type === "shop") {
+        drawerTitle.textContent = "Do‘kon (Narx va Sig‘im)";
+        const pCost = getPriceCost();
+        const cCost = getCapCost();
+        drawerBody.innerHTML = `
+          <div class="item-row">
+            <div>
+              <div class="item-title">Qor narxi (${game.priceLv}-daraja)</div>
+              <div class="item-desc">1 kg qor = ${getPricePerKg()} so‘m (+1 so‘m/daraja)</div>
+            </div>
+            <button class="item-btn" id="upPriceAct" ${game.money < pCost ? "disabled" : ""}>${pCost} so‘m</button>
+          </div>
+          <div class="item-row">
+            <div>
+              <div class="item-title">Yuk sig‘imi (${game.capLv}-daraja)</div>
+              <div class="item-desc">Jami sig‘im: ${getCapacity()} kg (+50 kg/daraja)</div>
+            </div>
+            <button class="item-btn" id="upCapAct" ${game.money < cCost ? "disabled" : ""}>${cCost} so‘m</button>
+          </div>
+        `;
+        document.getElementById("upPriceAct").onclick = () => {
+          if (game.money >= pCost) { game.money -= pCost; game.priceLv++; refreshUI(); openMenu("shop"); }
+        };
+        document.getElementById("upCapAct").onclick = () => {
+          if (game.money >= cCost) { game.money -= cCost; game.capLv++; refreshUI(); openMenu("shop"); }
+        };
+      } else if (type === "sell") {
+        drawerTitle.textContent = "Qor sotuvi";
+        const sum = game.cargo * getPricePerKg();
+        drawerBody.innerHTML = `
+          <div class="item-row">
+            <div>
+              <div class="item-title">Tirkamadagi yuk: ${game.cargo} kg</div>
+              <div class="item-desc">Sotuv daromadi: ${sum.toLocaleString()} so‘m</div>
+            </div>
+            <button class="item-btn equipped" id="doSellAct" ${game.cargo <= 0 ? "disabled" : ""}>Sotish</button>
+          </div>
+        `;
+        document.getElementById("doSellAct").onclick = () => {
+          sellSnow(false);
+          openMenu("sell");
+        };
       }
+      drawerBackdrop.classList.add("open");
     }
 
-    function resetAll() {
-      state.money = 0;
-      state.bag = 0;
-      state.tool = "hand";
-      state.toolLv = 1;
-      state.priceLv = 1;
-      state.capLv = 1;
-      state.speedLv = 1;
-      state.autoLv = 0;
-      state.autoActive = false;
-      state.finished = false;
-      state.velY = 0;
-      state.isGrounded = true;
-      player.position.set(0, 0, 6);
-      createSnowPiles();
-      document.getElementById("winModal").classList.remove("open");
-      updateUI();
-    }
+    document.getElementById("tabShovel").onclick = () => openMenu("shovel");
+    document.getElementById("tabTech").onclick = () => openMenu("tech");
+    document.getElementById("tabShop").onclick = () => openMenu("shop");
+    document.getElementById("tabSellMenu").onclick = () => openMenu("sell");
+    document.getElementById("drawerClose").onclick = () => drawerBackdrop.classList.remove("open");
+    document.getElementById("digBtn").onclick = digSnow;
+    document.getElementById("sellCargoBtn").onclick = () => sellSnow(false);
+    document.getElementById("resetBtn").onclick = resetWorld;
 
-    function updateUI() {
-      const cleared = getClearedCount();
-      const pct = Math.min(100, Math.round((cleared / TOTAL_PILES) * 100));
-      const ratio = cleared / TOTAL_PILES;
-
-      snowSheetMat.opacity = Math.max(0, 0.92 * (1 - ratio));
-
-      document.getElementById("pctText").textContent = `${pct}%`;
-      document.getElementById("pctBar").style.width = `${pct}%`;
-      document.getElementById("snowCountText").textContent =
-        `${cleared} / ${TOTAL_PILES} uyumi · Savat: ${state.bag}/${getCapacity()} kg`;
-
-      document.getElementById("moneyText").textContent = `${state.money} so‘m`;
-      document.getElementById("lvlText").textContent =
-        `LVL ${getLevel()} · Narx: ${getSnowPrice()} so‘m/kg`;
-
-      const sellBtn = document.getElementById("sellBtn");
-      sellBtn.textContent = `Qorni sot (+${state.bag * getSnowPrice()})`;
-      sellBtn.disabled = state.bag <= 0;
-
-      document.getElementById("handPowerTxt").textContent = `+${1 * state.toolLv} kg`;
-      document.getElementById("bucketPowerTxt").textContent = `+${3 * state.toolLv} kg`;
-      document.getElementById("shovelPowerTxt").textContent = `+${7 * state.toolLv} kg`;
-      document.getElementById("plowPowerTxt").textContent = `+${15 * state.toolLv} kg`;
-
-      document.querySelectorAll(".dock-item[data-tool]").forEach((el) => {
-        el.classList.toggle("selected", el.dataset.tool === state.tool);
-      });
-
-      const autoBtn = document.getElementById("autoBtn");
-      autoBtn.classList.toggle("active-auto", state.autoActive);
-      document.getElementById("autoStateTxt").textContent = state.autoActive ? "ON" : "OFF";
-
-      // Yangilash tugmalari
-      const tCost = getToolCost();
-      document.getElementById("upgToolTitle").textContent = `Asbob kuchi (${state.toolLv}-daraja)`;
-      document.getElementById("upgToolDesc").textContent = `Hozirgi olish: +${getCollectPower()} kg`;
-      const buyToolBtn = document.getElementById("buyToolBtn");
-      buyToolBtn.textContent = `${tCost} so‘m`;
-      buyToolBtn.disabled = state.money < tCost || state.finished;
-
-      const pCost = getPriceCost();
-      document.getElementById("upgPriceTitle").textContent = `Qor narxi (${state.priceLv}-daraja)`;
-      document.getElementById("upgPriceDesc").textContent = `1 kg qor = ${getSnowPrice()} so‘m`;
-      const buyPriceBtn = document.getElementById("buyPriceBtn");
-      buyPriceBtn.textContent = `${pCost} so‘m`;
-      buyPriceBtn.disabled = state.money < pCost || state.finished;
-
-      const cCost = getCapCost();
-      document.getElementById("upgCapTitle").textContent = `Savat sig‘imi (${state.capLv}-daraja)`;
-      document.getElementById("upgCapDesc").textContent = `Sig‘im: ${getCapacity()} kg`;
-      const buyCapBtn = document.getElementById("buyCapBtn");
-      buyCapBtn.textContent = `${cCost} so‘m`;
-      buyCapBtn.disabled = state.money < cCost || state.finished;
-
-      // Mahorat tugmalari
-      const sCost = getSpeedCost();
-      document.getElementById("skSpeedTitle").textContent = `Yurish tezligi (${state.speedLv}-daraja)`;
-      const buySpeedBtn = document.getElementById("buySpeedBtn");
-      buySpeedBtn.textContent = `${sCost} so‘m`;
-      buySpeedBtn.disabled = state.money < sCost || state.finished;
-
-      const aCost = getAutoCost();
-      document.getElementById("skAutoTitle").textContent = `Avto-tozalash (${state.autoLv}-daraja)`;
-      document.getElementById("skAutoDesc").textContent =
-        state.autoLv > 0 ? `AVTO yoqilganda ishlaydi` : `Avval 1-darajani oling`;
-      const buyAutoSkillBtn = document.getElementById("buyAutoSkillBtn");
-      buyAutoSkillBtn.textContent = `${aCost} so‘m`;
-      buyAutoSkillBtn.disabled = state.money < aCost || state.finished;
-    }
-
-    // Klaviatura (WASD + Space)
     const keys = {};
     window.addEventListener("keydown", (e) => { keys[e.code] = true; });
     window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-    // Joystik boshqaruvi
-    const joyZone = document.getElementById("joyZone");
-    const joyKnob = document.getElementById("joyKnob");
-    let joyActive = false;
-    let joyId = null;
-    let joyX = 0;
-    let joyY = 0;
+    const joyWrap = document.getElementById("joyWrap");
+    const joyStick = document.getElementById("joyStick");
+    let joyDragging = false;
+    let joyPointerId = null;
+    let jx = 0, jy = 0;
 
-    function updateJoystick(clientX, clientY) {
-      const rect = joyZone.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const maxR = 36;
-      let dx = clientX - cx;
-      let dy = clientY - cy;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxR) {
-        dx = (dx / dist) * maxR;
-        dy = (dy / dist) * maxR;
-      }
-      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      joyX = dx / maxR;
-      joyY = dy / maxR;
+    function moveJoy(cx, cy) {
+      const r = joyWrap.getBoundingClientRect();
+      const maxR = 34;
+      let dx = cx - (r.left + r.width / 2);
+      let dy = cy - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+      joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+      jx = dx / maxR;
+      jy = dy / maxR;
     }
 
-    joyZone.addEventListener("pointerdown", (e) => {
-      joyActive = true;
-      joyId = e.pointerId;
-      joyZone.setPointerCapture(joyId);
-      updateJoystick(e.clientX, e.clientY);
+    joyWrap.addEventListener("pointerdown", (e) => {
+      joyDragging = true;
+      joyPointerId = e.pointerId;
+      joyWrap.setPointerCapture(joyPointerId);
+      moveJoy(e.clientX, e.clientY);
     });
-
-    joyZone.addEventListener("pointermove", (e) => {
-      if (joyActive && e.pointerId === joyId) {
-        updateJoystick(e.clientX, e.clientY);
-      }
+    joyWrap.addEventListener("pointermove", (e) => {
+      if (joyDragging && e.pointerId === joyPointerId) moveJoy(e.clientX, e.clientY);
     });
+    const endJoy = () => {
+      joyDragging = false; joyPointerId = null; jx = 0; jy = 0;
+      joyStick.style.transform = "translate(0px, 0px)";
+    };
+    joyWrap.addEventListener("pointerup", endJoy);
+    joyWrap.addEventListener("pointercancel", endJoy);
 
-    function resetJoystick() {
-      joyActive = false;
-      joyId = null;
-      joyX = 0;
-      joyY = 0;
-      joyKnob.style.transform = "translate(0px, 0px)";
-    }
-
-    joyZone.addEventListener("pointerup", resetJoystick);
-    joyZone.addEventListener("pointercancel", resetJoystick);
-
-    // Ekranni surib kamerani aylantirish
-    let lookActive = false;
-    let lookId = null;
-    let lastLookX = 0;
-    let lastLookY = 0;
-
+    let camDrag = false, camPid = null, lx = 0, ly = 0;
     renderer.domElement.addEventListener("pointerdown", (e) => {
-      if (joyActive) return;
-      lookActive = true;
-      lookId = e.pointerId;
-      lastLookX = e.clientX;
-      lastLookY = e.clientY;
+      if (joyDragging) return;
+      camDrag = true; camPid = e.pointerId; lx = e.clientX; ly = e.clientY;
     });
-
     renderer.domElement.addEventListener("pointermove", (e) => {
-      if (!lookActive || e.pointerId !== lookId) return;
-      const dx = e.clientX - lastLookX;
-      const dy = e.clientY - lastLookY;
-      lastLookX = e.clientX;
-      lastLookY = e.clientY;
-      state.camYaw -= dx * 0.006;
-      state.camPitch = Math.max(0.18, Math.min(1.05, state.camPitch + dy * 0.005));
+      if (!camDrag || e.pointerId !== camPid) return;
+      game.camYaw -= (e.clientX - lx) * 0.0055;
+      game.camPitch = Math.max(0.22, Math.min(1.0, game.camPitch + (e.clientY - ly) * 0.0045));
+      lx = e.clientX; ly = e.clientY;
     });
+    renderer.domElement.addEventListener("pointerup", () => { camDrag = false; });
+    renderer.domElement.addEventListener("pointercancel", () => { camDrag = false; });
 
-    renderer.domElement.addEventListener("pointerup", () => { lookActive = false; });
-    renderer.domElement.addEventListener("pointercancel", () => { lookActive = false; });
+    let prevT = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - prevT) / 1000);
+      prevT = now;
 
-    // Tugmalar
-    document.getElementById("collectBtn").addEventListener("click", collectNearbySnow);
-    document.getElementById("sellBtn").addEventListener("click", sellBagSnow);
-    document.getElementById("resetGameBtn").addEventListener("click", resetAll);
-    document.getElementById("winRestartBtn").addEventListener("click", resetAll);
+      let fwd = -jy;
+      let side = jx;
+      if (keys["KeyW"] || keys["ArrowUp"]) fwd += 1;
+      if (keys["KeyS"] || keys["ArrowDown"]) fwd -= 1;
+      if (keys["KeyD"] || keys["ArrowRight"]) side += 1;
+      if (keys["KeyA"] || keys["ArrowLeft"]) side -= 1;
 
-    document.getElementById("helpBtn").addEventListener("click", () => {
-      const hb = document.getElementById("hintBanner");
-      hb.style.opacity = "1";
-      setTimeout(() => { hb.style.opacity = "0"; }, 2600);
-    });
-    setTimeout(() => {
-      document.getElementById("hintBanner").style.opacity = "0";
-    }, 3800);
+      const mag = Math.hypot(fwd, side);
+      if (mag > 0.05) {
+        const nf = fwd / Math.max(1, mag);
+        const ns = side / Math.max(1, mag);
+        const fVec = new THREE.Vector3(-Math.sin(game.camYaw), 0, -Math.cos(game.camYaw));
+        const rVec = new THREE.Vector3(Math.cos(game.camYaw), 0, -Math.sin(game.camYaw));
+        const dir = new THREE.Vector3().addScaledVector(fVec, nf).addScaledVector(rVec, ns);
 
-    document.getElementById("jumpBtn").addEventListener("click", () => {
-      if (state.isGrounded && !state.finished) {
-        state.velY = 7.2;
-        state.isGrounded = false;
-      }
-    });
-
-    document.getElementById("autoBtn").addEventListener("click", () => {
-      if (state.finished) return;
-      if (state.autoLv <= 0) {
-        document.getElementById("skillModal").classList.add("open");
-        return;
-      }
-      state.autoActive = !state.autoActive;
-      updateUI();
-    });
-
-    document.querySelectorAll(".dock-item[data-tool]").forEach((el) => {
-      el.addEventListener("click", () => {
-        state.tool = el.dataset.tool;
-        updateUI();
-      });
-    });
-
-    document.getElementById("openUpgradeBtn").addEventListener("click", () => {
-      updateUI();
-      document.getElementById("upgradeModal").classList.add("open");
-    });
-    document.getElementById("closeUpgradeBtn").addEventListener("click", () => {
-      document.getElementById("upgradeModal").classList.remove("open");
-    });
-
-    document.getElementById("openSkillBtn").addEventListener("click", () => {
-      updateUI();
-      document.getElementById("skillModal").classList.add("open");
-    });
-    document.getElementById("closeSkillBtn").addEventListener("click", () => {
-      document.getElementById("skillModal").classList.remove("open");
-    });
-
-    document.getElementById("buyToolBtn").addEventListener("click", () => {
-      const c = getToolCost();
-      if (state.money >= c) { state.money -= c; state.toolLv++; updateUI(); }
-    });
-    document.getElementById("buyPriceBtn").addEventListener("click", () => {
-      const c = getPriceCost();
-      if (state.money >= c) { state.money -= c; state.priceLv++; updateUI(); }
-    });
-    document.getElementById("buyCapBtn").addEventListener("click", () => {
-      const c = getCapCost();
-      if (state.money >= c) { state.money -= c; state.capLv++; updateUI(); }
-    });
-    document.getElementById("buySpeedBtn").addEventListener("click", () => {
-      const c = getSpeedCost();
-      if (state.money >= c) { state.money -= c; state.speedLv++; updateUI(); }
-    });
-    document.getElementById("buyAutoSkillBtn").addEventListener("click", () => {
-      const c = getAutoCost();
-      if (state.money >= c) {
-        state.money -= c;
-        state.autoLv++;
-        state.autoActive = true;
-        updateUI();
-      }
-    });
-
-    // Avto-rejim (har 0.5 soniyada yaqin qorni yig'adi)
-    setInterval(() => {
-      if (state.autoActive && state.autoLv > 0 && !state.finished) {
-        for (let i = 0; i < state.autoLv; i++) {
-          collectNearbySnow();
-        }
-      }
-    }, 500);
-
-    // Asosiy 3D sikl
-    let lastTime = performance.now();
-    function animate(now) {
-      requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
-      if (!state.finished) {
-        let moveForward = -joyY;
-        let moveRight = joyX;
-        if (keys["KeyW"] || keys["ArrowUp"]) moveForward += 1;
-        if (keys["KeyS"] || keys["ArrowDown"]) moveForward -= 1;
-        if (keys["KeyD"] || keys["ArrowRight"]) moveRight += 1;
-        if (keys["KeyA"] || keys["ArrowLeft"]) moveRight -= 1;
-        if (keys["Space"] && state.isGrounded) {
-          state.velY = 7.2;
-          state.isGrounded = false;
-        }
-
-        const len = Math.hypot(moveForward, moveRight);
-        if (len > 0.05) {
-          const nf = moveForward / Math.max(1, len);
-          const nr = moveRight / Math.max(1, len);
-
-          const forwardVec = new THREE.Vector3(-Math.sin(state.camYaw), 0, -Math.cos(state.camYaw));
-          const rightVec = new THREE.Vector3(Math.cos(state.camYaw), 0, -Math.sin(state.camYaw));
-
-          const dir = new THREE.Vector3()
-            .addScaledVector(forwardVec, nf)
-            .addScaledVector(rightVec, nr);
-
-          player.position.addScaledVector(dir, getMoveSpeed() * dt);
-
-          // Maydon chegarasida ushlab turish
-          const rDist = Math.hypot(player.position.x, player.position.z);
-          if (rDist > 33.5) {
-            player.position.x = (player.position.x / rDist) * 33.5;
-            player.position.z = (player.position.z / rDist) * 33.5;
-          }
-
-          player.rotation.y = Math.atan2(dir.x, dir.z);
-        }
-
-        // Sakrash fizikasi
-        if (!state.isGrounded || state.velY !== 0) {
-          player.position.y += state.velY * dt;
-          state.velY -= 19.5 * dt;
-          if (player.position.y <= 0) {
-            player.position.y = 0;
-            state.velY = 0;
-            state.isGrounded = true;
-          }
-        }
+        const speed = 7.2 + (game.techLv - 1) * 0.45;
+        worker.position.addScaledVector(dir, speed * dt);
+        worker.position.x = Math.max(-18.5, Math.min(18.5, worker.position.x));
+        worker.position.z = Math.max(-38, Math.min(38, worker.position.z));
+        worker.rotation.y = Math.atan2(dir.x, dir.z);
       }
 
-      // Kamerani personaj ortidan kuzatish
-      const dist = 9.5;
-      const camX = player.position.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * dist;
-      const camY = player.position.y + Math.sin(state.camPitch) * dist + 1.2;
-      const camZ = player.position.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * dist;
+      const desiredTechPos = worker.position.clone().add(
+        new THREE.Vector3(-Math.sin(worker.rotation.y) * 3.8, 0, -Math.cos(worker.rotation.y) * 3.8)
+      );
+      techRig.position.lerp(desiredTechPos, 0.08);
+      techRig.rotation.y = worker.rotation.y;
 
-      camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.18);
-      camera.lookAt(player.position.x, player.position.y + 1.4, player.position.z);
+      // Ko'chadagi sotuv nuqtasiga kirganda avtomatik sotish
+      if (
+        game.cargo > 0 &&
+        Math.hypot(worker.position.x - sellStation.position.x, worker.position.z - sellStation.position.z) <= 4.0
+      ) {
+        sellSnow(true);
+      }
+
+      const dist = 10.5;
+      const cx = worker.position.x + Math.sin(game.camYaw) * Math.cos(game.camPitch) * dist;
+      const cy = worker.position.y + Math.sin(game.camPitch) * dist + 1.5;
+      const cz = worker.position.z + Math.cos(game.camYaw) * Math.cos(game.camPitch) * dist;
+      camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.16);
+      camera.lookAt(worker.position.x, worker.position.y + 1.3, worker.position.z);
 
       renderer.render(scene, camera);
     }
@@ -1191,9 +964,9 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    createSnowPiles();
-    updateUI();
-    animate(performance.now());
+    spawnPiles();
+    refreshUI();
+    loop(performance.now());
   </script>
 </body>
 </html>
