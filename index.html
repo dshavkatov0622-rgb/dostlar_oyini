@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Qor Tozalash 3D — Texnika va Sotuv</title>
+  <title>Ko‘chani tozalang 3D</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
@@ -21,7 +21,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #091322;
+      background: #b8cde0;
       color: #f8fafc;
     }
 
@@ -45,8 +45,30 @@
       pointer-events: none;
     }
 
+    .top-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .back-lobby {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      width: fit-content;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 10px;
+    }
+
     .panel-box {
-      background: rgba(10, 20, 36, 0.82);
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 14px;
       padding: 8px 12px;
@@ -57,20 +79,20 @@
     .mission-title {
       font-size: 13px;
       font-weight: 800;
-      color: #e0f2fe;
+      color: #f8fafc;
     }
 
     .mission-sub {
       font-size: 11px;
-      color: #94a3b8;
+      color: #cbd5e1;
       margin-top: 2px;
     }
 
     .prog-track {
-      width: 165px;
+      width: 170px;
       height: 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       overflow: hidden;
       margin-top: 6px;
     }
@@ -78,41 +100,41 @@
     .prog-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
       transition: width 0.2s ease;
     }
 
-    .right-stats {
+    .top-right {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 6px;
+      pointer-events: auto;
     }
 
     .balance-val {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
       color: #facc15;
     }
 
     .cargo-val {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #7dd3fc;
       margin-top: 2px;
     }
 
-    .action-row {
+    .btn-row {
       display: flex;
       gap: 6px;
-      pointer-events: auto;
     }
 
     .btn-sell {
       border: none;
-      border-radius: 11px;
-      padding: 8px 12px;
-      font-size: 12px;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 11px;
       font-weight: 800;
       background: linear-gradient(135deg, #10b981, #059669);
       color: #fff;
@@ -125,23 +147,23 @@
     }
 
     .btn-reset {
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 11px;
-      padding: 8px 10px;
-      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11px;
       font-weight: 800;
       background: rgba(15, 23, 42, 0.85);
-      color: #f8fafc;
+      color: #fff;
       cursor: pointer;
     }
 
     .toast-msg {
       position: fixed;
-      top: 118px;
+      top: 124px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 15;
-      background: rgba(16, 185, 129, 0.92);
+      background: rgba(16, 185, 129, 0.94);
       color: #fff;
       font-size: 12px;
       font-weight: 800;
@@ -157,15 +179,16 @@
       opacity: 1;
     }
 
+    /* Pastki boshqaruv va KURASH tugmasi */
     .joy-wrap {
       position: fixed;
       left: 16px;
       bottom: 84px;
-      width: 112px;
-      height: 112px;
+      width: 110px;
+      height: 110px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.5);
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.3);
       z-index: 10;
       display: flex;
       align-items: center;
@@ -174,11 +197,11 @@
     }
 
     .joy-stick {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7);
-      border: 2px solid rgba(255, 255, 255, 0.7);
+      border: 2px solid rgba(255, 255, 255, 0.75);
       pointer-events: none;
     }
 
@@ -187,17 +210,13 @@
       right: 16px;
       bottom: 86px;
       z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
     }
 
     .btn-dig {
       width: 82px;
       height: 82px;
       border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.65);
+      border: 3px solid rgba(255, 255, 255, 0.75);
       background: radial-gradient(circle at 35% 30%, #f59e0b, #d97706);
       color: #fff;
       font-size: 12px;
@@ -214,6 +233,7 @@
       transform: scale(0.94);
     }
 
+    /* Pastki 4 ta menyu tugmasi */
     .bottom-menus {
       position: fixed;
       left: 8px;
@@ -226,7 +246,7 @@
     }
 
     .menu-tab {
-      background: rgba(10, 20, 36, 0.88);
+      background: rgba(15, 23, 42, 0.88);
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       border-radius: 13px;
       padding: 8px 6px;
@@ -244,11 +264,6 @@
       font-size: 10px;
       color: #94a3b8;
       font-weight: 700;
-    }
-
-    .menu-tab.active-tab {
-      border-color: #38bdf8;
-      background: rgba(2, 132, 199, 0.28);
     }
 
     .drawer-backdrop {
@@ -350,20 +365,23 @@
   <div id="view3d"></div>
 
   <div class="top-bar">
-    <div class="panel-box">
-      <div class="mission-title">Ko‘chani tozalang</div>
-      <div class="mission-sub" id="cleanInfo">Tozalangan: 0% · Qor: 0 / 1260 kg</div>
-      <div class="prog-track">
-        <div class="prog-fill" id="cleanBar"></div>
+    <div class="top-left">
+      <a class="back-lobby" href="./index.html">← O‘yinlar</a>
+      <div class="panel-box">
+        <div class="mission-title">Ko‘chani tozalang</div>
+        <div class="mission-sub" id="cleanInfo">0% · Qor: 0 / 1 200 kg</div>
+        <div class="prog-track">
+          <div class="prog-fill" id="cleanBar"></div>
+        </div>
       </div>
     </div>
 
-    <div class="right-stats">
+    <div class="top-right">
       <div class="panel-box" style="text-align: right;">
         <div class="balance-val" id="moneyDisp">0 so‘m</div>
-        <div class="cargo-val" id="cargoDisp">Yuk: 0 / 80 kg</div>
+        <div class="cargo-val" id="cargoDisp">0 / 80 kg</div>
       </div>
-      <div class="action-row">
+      <div class="btn-row">
         <button class="btn-sell" id="sellCargoBtn">Sotish (+0)</button>
         <button class="btn-reset" id="resetBtn">↺</button>
       </div>
@@ -384,7 +402,7 @@
   </div>
 
   <div class="bottom-menus">
-    <button class="menu-tab active-tab" id="tabShovel">
+    <button class="menu-tab" id="tabShovel">
       KURAK
       <span id="tabShovelSub">1-daraja (+3)</span>
     </button>
@@ -419,205 +437,319 @@
       tg.expand();
     }
 
+    // Plitka teksturasi (tozalangan hovli/yo'lak uchun)
+    function makeTileTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#8c939e";
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = "#69707a";
+      ctx.lineWidth = 4;
+      const step = 64;
+      for (let x = 0; x <= 256; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+      }
+      for (let y = 0; y <= 256; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(14, 24);
+      return tex;
+    }
+
+    // Milliy to'n matosi teksturasi
+    function makeChapanTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      const colors = ["#991b1b", "#f8fafc", "#1e3a8a", "#f8fafc", "#b45309", "#f8fafc"];
+      const w = 128 / colors.length;
+      colors.forEach((col, i) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(i * w, 0, w + 1, 128);
+      });
+      return new THREE.CanvasTexture(c);
+    }
+
     const wrap = document.getElementById("view3d");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x9fb8cf);
-    scene.fog = new THREE.Fog(0x9fb8cf, 35, 95);
+    scene.background = new THREE.Color(0xcbd8e6);
+    scene.fog = new THREE.Fog(0xcbd8e6, 38, 105);
 
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 160);
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 180);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     wrap.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.15));
-    const sun = new THREE.DirectionalLight(0xfffbeb, 1.15);
-    sun.position.set(22, 34, 18);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x64748b, 1.25));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.2);
+    sun.position.set(24, 38, 20);
     sun.castShadow = true;
     scene.add(sun);
 
-    const roadMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(44, 90),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 })
+    // Asosiy qishki yer va tozalangan plitkali ko'cha/maydon
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 120),
+      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 })
     );
-    roadMesh.rotation.x = -Math.PI / 2;
-    roadMesh.receiveShadow = true;
-    scene.add(roadMesh);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
 
-    const snowCarpetMat = new THREE.MeshStandardMaterial({
-      color: 0xf8fafc,
-      roughness: 0.75,
-      transparent: true,
-      opacity: 0.94
-    });
-    const snowCarpet = new THREE.Mesh(new THREE.PlaneGeometry(40, 84), snowCarpetMat);
-    snowCarpet.rotation.x = -Math.PI / 2;
-    snowCarpet.position.y = 0.02;
-    snowCarpet.receiveShadow = true;
-    scene.add(snowCarpet);
+    const tilePlaza = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 34),
+      new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.75 })
+    );
+    tilePlaza.rotation.x = -Math.PI / 2;
+    tilePlaza.position.set(2, 0.015, -6);
+    tilePlaza.receiveShadow = true;
+    scene.add(tilePlaza);
 
-    const bldgMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-    for (let z = -34; z <= 34; z += 17) {
-      const leftB = new THREE.Mesh(new THREE.BoxGeometry(7, 8, 13), bldgMat);
-      leftB.position.set(-24, 4, z);
-      leftB.castShadow = true;
-      scene.add(leftB);
+    // Yon-atrofdagi qorli daraxtlar
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033 });
+    const snowLeafMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
+    for (let i = 0; i < 18; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const x = side * (16 + (i % 4) * 5);
+      const z = -34 + i * 3.8;
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.4, 8), trunkMat);
+      trunk.position.y = 1.2;
+      trunk.castShadow = true;
+      tree.add(trunk);
 
-      const rightB = new THREE.Mesh(new THREE.BoxGeometry(7, 8, 13), bldgMat);
-      rightB.position.set(24, 4, z);
-      rightB.castShadow = true;
-      scene.add(rightB);
+      const cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.2, 8), snowLeafMat);
+      cone1.position.y = 3.5;
+      cone1.castShadow = true;
+      tree.add(cone1);
+
+      const cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.5, 8), snowLeafMat);
+      cone2.position.y = 5.1;
+      cone2.castShadow = true;
+      tree.add(cone2);
+
+      tree.position.set(x, 0, z);
+      scene.add(tree);
     }
 
-    // Ko'chadagi 3D sotuv nuqtasi (qabul maydonchasi va belgisi)
+    // Oq yuk mashinasi (maydon chetida turadi)
+    const pickup = new THREE.Group();
+    const pBed = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 0.65, 2.6),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+    );
+    pBed.position.set(0, 0.85, -0.5);
+    pBed.castShadow = true;
+    pickup.add(pBed);
+
+    const pCab = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, 1.15, 1.5),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 })
+    );
+    pCab.position.set(0, 1.1, 1.45);
+    pCab.castShadow = true;
+    pickup.add(pCab);
+
+    const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 14);
+    wheelGeo.rotateZ(Math.PI / 2);
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+    [[-1.05, 0.45, 1.3], [1.05, 0.45, 1.3], [-1.05, 0.45, -1.1], [1.05, 0.45, -1.1]].forEach(([wx, wy, wz]) => {
+      const w = new THREE.Mesh(wheelGeo, wheelMat);
+      w.position.set(wx, wy, wz);
+      pickup.add(w);
+    });
+    pickup.position.set(3.5, 0, -14);
+    pickup.rotation.y = -0.35;
+    scene.add(pickup);
+
+    // Ko'chadagi 3D sotuv nuqtasi
     const sellStation = new THREE.Group();
     const sellPad = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.6, 3.8, 0.16, 28),
-      new THREE.MeshStandardMaterial({
-        color: 0x10b981,
-        emissive: 0x065f46,
-        roughness: 0.4
-      })
+      new THREE.CylinderGeometry(3.3, 3.5, 0.14, 28),
+      new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x065f46 })
     );
     sellPad.position.y = 0.08;
-    sellPad.receiveShadow = true;
     sellStation.add(sellPad);
 
     const sellRing = new THREE.Mesh(
-      new THREE.RingGeometry(3.85, 4.25, 32),
-      new THREE.MeshStandardMaterial({
-        color: 0x34d399,
-        emissive: 0x10b981,
-        side: THREE.DoubleSide
-      })
+      new THREE.RingGeometry(3.55, 3.9, 32),
+      new THREE.MeshStandardMaterial({ color: 0x34d399, side: THREE.DoubleSide })
     );
     sellRing.rotation.x = -Math.PI / 2;
     sellRing.position.y = 0.05;
     sellStation.add(sellRing);
 
-    const sellPost = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.12, 2.4, 12),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
-    );
-    sellPost.position.set(2.8, 1.2, 0);
-    sellPost.castShadow = true;
-    sellStation.add(sellPost);
-
     const sellSign = new THREE.Mesh(
-      new THREE.BoxGeometry(1.9, 0.85, 0.18),
-      new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x14532d })
+      new THREE.BoxGeometry(1.7, 0.75, 0.16),
+      new THREE.MeshStandardMaterial({ color: 0x16a34a })
     );
-    sellSign.position.set(2.8, 2.35, 0);
-    sellSign.castShadow = true;
+    sellSign.position.set(2.5, 1.8, 0);
     sellStation.add(sellSign);
 
-    sellStation.position.set(0, 0, 24);
+    sellStation.position.set(-6, 0, 12);
     scene.add(sellStation);
 
+    // Milliy to'n va do'ppi kiygan 3D ishchi
     const worker = new THREE.Group();
-    const wBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.45, 0.52, 1.35, 16),
-      new THREE.MeshStandardMaterial({ color: 0xea580c })
-    );
-    wBody.position.y = 0.95;
-    wBody.castShadow = true;
-    worker.add(wBody);
+    const legGeo = new THREE.CylinderGeometry(0.14, 0.12, 0.75, 10);
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+    const leftLeg = new THREE.Mesh(legGeo, legMat);
+    leftLeg.position.set(-0.2, 0.38, 0);
+    leftLeg.castShadow = true;
+    worker.add(leftLeg);
 
-    const wHead = new THREE.Mesh(
-      new THREE.SphereGeometry(0.36, 16, 16),
+    const rightLeg = new THREE.Mesh(legGeo, legMat);
+    rightLeg.position.set(0.2, 0.38, 0);
+    rightLeg.castShadow = true;
+    worker.add(rightLeg);
+
+    const chapan = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.56, 1.25, 16),
+      new THREE.MeshStandardMaterial({ map: makeChapanTexture(), roughness: 0.75 })
+    );
+    chapan.position.y = 1.22;
+    chapan.castShadow = true;
+    worker.add(chapan);
+
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 16, 16),
       new THREE.MeshStandardMaterial({ color: 0xfcd34d })
     );
-    wHead.position.y = 1.9;
-    wHead.castShadow = true;
-    worker.add(wHead);
+    head.position.y = 2.08;
+    head.castShadow = true;
+    worker.add(head);
 
+    const doppi = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.34, 0.18, 16),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a })
+    );
+    doppi.position.y = 2.38;
+    worker.add(doppi);
+
+    // Ko'k kurak
     const shovelGroup = new THREE.Group();
     const shaft = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.05, 1.5, 10),
-      new THREE.MeshStandardMaterial({ color: 0x92400e })
+      new THREE.CylinderGeometry(0.04, 0.04, 1.45, 10),
+      new THREE.MeshStandardMaterial({ color: 0x78350f })
     );
     shaft.position.set(0, 0, 0.45);
     shaft.rotation.x = Math.PI / 2.6;
     shovelGroup.add(shaft);
 
     const blade = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.08, 0.48),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
+      new THREE.BoxGeometry(0.62, 0.08, 0.52),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35 })
     );
-    blade.position.set(0, -0.25, 1.05);
+    blade.position.set(0, -0.22, 1.05);
     shovelGroup.add(blade);
 
-    shovelGroup.position.set(0.5, 1.15, 0.15);
+    shovelGroup.position.set(0.45, 1.25, 0.2);
     worker.add(shovelGroup);
 
-    worker.position.set(0, 0, 16);
+    worker.position.set(0, 0, 5);
     scene.add(worker);
 
+    // Ko'k qor transporti (chana/motokult) va tirkama
     const techRig = new THREE.Group();
-    const truckBody = new THREE.Mesh(
-      new THREE.BoxGeometry(1.7, 1.1, 2.5),
-      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 })
+    const sledBody = new THREE.Mesh(
+      new THREE.BoxGeometry(1.35, 0.72, 2.3),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
     );
-    truckBody.position.set(0, 0.75, 0);
-    truckBody.castShadow = true;
-    techRig.add(truckBody);
+    sledBody.position.set(0, 0.58, 0.4);
+    sledBody.castShadow = true;
+    techRig.add(sledBody);
 
-    const trailerBox = new THREE.Mesh(
-      new THREE.BoxGeometry(1.85, 0.95, 2.6),
-      new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.5 })
+    const sledHood = new THREE.Mesh(
+      new THREE.ConeGeometry(0.68, 1.1, 4),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35 })
     );
-    trailerBox.position.set(0, 0.7, -3.1);
-    trailerBox.castShadow = true;
-    techRig.add(trailerBox);
+    sledHood.rotation.x = -Math.PI / 2;
+    sledHood.rotation.y = Math.PI / 4;
+    sledHood.scale.set(1, 0.7, 1);
+    sledHood.position.set(0, 0.62, 1.95);
+    sledHood.castShadow = true;
+    techRig.add(sledHood);
 
+    // Ochiq tirkama
+    const trailerBase = new THREE.Mesh(
+      new THREE.BoxGeometry(1.75, 0.14, 2.1),
+      new THREE.MeshStandardMaterial({ color: 0x334155 })
+    );
+    trailerBase.position.set(0, 0.25, -2.2);
+    trailerBase.castShadow = true;
+    techRig.add(trailerBase);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6 });
+    const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 2.1), wallMat);
+    wallLeft.position.set(-0.82, 0.65, -2.2);
+    wallLeft.castShadow = true;
+    techRig.add(wallLeft);
+
+    const wallRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 2.1), wallMat);
+    wallRight.position.set(0.82, 0.65, -2.2);
+    wallRight.castShadow = true;
+    techRig.add(wallRight);
+
+    const wallBack = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.75, 0.12), wallMat);
+    wallBack.position.set(0, 0.65, -3.2);
+    wallBack.castShadow = true;
+    techRig.add(wallBack);
+
+    // Tirkamadagi qor yuki
     const trailerSnow = new THREE.Mesh(
-      new THREE.BoxGeometry(1.6, 0.55, 2.3),
-      new THREE.MeshStandardMaterial({ color: 0xffffff })
+      new THREE.BoxGeometry(1.48, 0.55, 1.85),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 })
     );
-    trailerSnow.position.set(0, 1.25, -3.1);
+    trailerSnow.position.set(0, 0.55, -2.2);
     trailerSnow.scale.set(1, 0.05, 1);
     techRig.add(trailerSnow);
 
-    techRig.position.set(0, 0, 11);
+    techRig.position.set(-2.5, 0, 2);
     scene.add(techRig);
 
-    const PILE_COUNT = 90;
-    const SNOW_PER_PILE = 14;
-    const piles = [];
-    const pileGeo = new THREE.ConeGeometry(1.25, 0.95, 10);
-    const pileMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+    // Videodagidek kvadrat qor bo'laklari
+    const BLOCK_COUNT = 80;
+    const KG_PER_BLOCK = 15; // 80 * 15 = 1200 kg
+    const TOTAL_SNOW_KG = BLOCK_COUNT * KG_PER_BLOCK;
+    const blocks = [];
+    const blockGeo = new THREE.BoxGeometry(1.65, 0.34, 1.65);
+    const blockMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
 
-    function spawnPiles() {
-      piles.forEach((p) => scene.remove(p.mesh));
-      piles.length = 0;
+    function spawnSnowBlocks() {
+      blocks.forEach((b) => scene.remove(b.mesh));
+      blocks.length = 0;
 
-      for (let i = 0; i < PILE_COUNT; i++) {
-        const x = (Math.random() - 0.5) * 32;
-        const z = -34 + Math.random() * 50;
-        if (Math.hypot(x - sellStation.position.x, z - sellStation.position.z) < 5.2) {
-          i--;
-          continue;
-        }
-        const mesh = new THREE.Mesh(pileGeo, pileMat.clone());
-        mesh.position.set(x, 0.45, z);
+      for (let i = 0; i < BLOCK_COUNT; i++) {
+        const x = -14 + (i % 10) * 3.1 + (Math.random() - 0.5) * 0.6;
+        const z = -18 + Math.floor(i / 10) * 3.4 + (Math.random() - 0.5) * 0.6;
+
+        if (Math.hypot(x - sellStation.position.x, z - sellStation.position.z) < 4.5) continue;
+
+        const mesh = new THREE.Mesh(blockGeo, blockMat.clone());
+        mesh.position.set(x, 0.17, z);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         scene.add(mesh);
 
-        piles.push({
+        blocks.push({
           mesh,
           x,
           z,
-          kg: SNOW_PER_PILE,
-          maxKg: SNOW_PER_PILE,
+          kg: KG_PER_BLOCK,
+          maxKg: KG_PER_BLOCK,
           done: false
         });
       }
     }
 
-    const TOTAL_SNOW_KG = PILE_COUNT * SNOW_PER_PILE;
-
+    // Sekin-asta kuchayadigan balans
     const game = {
       money: 0,
       cargo: 0,
@@ -625,20 +757,12 @@
       techLv: 1,
       priceLv: 1,
       capLv: 1,
-      camYaw: 0,
-      camPitch: 0.48
+      camYaw: 0.25,
+      camPitch: 0.52
     };
 
-    function showToast(text) {
-      const el = document.getElementById("toastMsg");
-      el.textContent = text;
-      el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1400);
-    }
-
     function getCapacity() {
-      return 80 + (game.capLv - 1) * 50 + (game.techLv - 1) * 60;
+      return 80 + (game.capLv - 1) * 45 + (game.techLv - 1) * 55;
     }
 
     function getPricePerKg() {
@@ -667,26 +791,34 @@
 
     function getClearedKg() {
       let left = 0;
-      for (const p of piles) {
-        if (!p.done) left += p.kg;
+      for (const b of blocks) {
+        if (!b.done) left += b.kg;
       }
-      return TOTAL_SNOW_KG - left;
+      return Math.max(0, TOTAL_SNOW_KG - left);
+    }
+
+    function showToast(text) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1300);
     }
 
     function digSnow() {
       const cap = getCapacity();
       if (game.cargo >= cap) return;
 
-      const reach = 3.6 + (game.techLv - 1) * 0.35;
+      const reach = 3.8 + (game.techLv - 1) * 0.35;
       let target = null;
       let best = Infinity;
 
-      for (const p of piles) {
-        if (p.done) continue;
-        const d = Math.hypot(p.x - worker.position.x, p.z - worker.position.z);
+      for (const b of blocks) {
+        if (b.done) continue;
+        const d = Math.hypot(b.x - worker.position.x, b.z - worker.position.z);
         if (d <= reach && d < best) {
           best = d;
-          target = p;
+          target = b;
         }
       }
 
@@ -703,10 +835,10 @@
       } else {
         const s = Math.max(0.25, target.kg / target.maxKg);
         target.mesh.scale.set(s, s, s);
-        target.mesh.position.y = 0.45 * s;
+        target.mesh.position.y = 0.17 * s;
       }
 
-      shovelGroup.rotation.x = -0.65;
+      shovelGroup.rotation.x = -0.6;
       setTimeout(() => { shovelGroup.rotation.x = 0; }, 130);
       refreshUI();
     }
@@ -727,23 +859,22 @@
       game.techLv = 1;
       game.priceLv = 1;
       game.capLv = 1;
-      worker.position.set(0, 0, 16);
-      techRig.position.set(0, 0, 11);
-      spawnPiles();
+      worker.position.set(0, 0, 5);
+      techRig.position.set(-2.5, 0, 2);
+      spawnSnowBlocks();
       refreshUI();
     }
 
     function refreshUI() {
       const cleared = getClearedKg();
       const pct = Math.min(100, Math.round((cleared / TOTAL_SNOW_KG) * 100));
-      snowCarpetMat.opacity = Math.max(0, 0.94 * (1 - pct / 100));
 
       document.getElementById("cleanInfo").textContent =
-        `Tozalangan: ${pct}% · Qor: ${cleared} / ${TOTAL_SNOW_KG} kg`;
+        `${pct}% · Qor: ${cleared.toLocaleString()} / ${TOTAL_SNOW_KG.toLocaleString()} kg`;
       document.getElementById("cleanBar").style.width = `${pct}%`;
 
       document.getElementById("moneyDisp").textContent = `${game.money.toLocaleString()} so‘m`;
-      document.getElementById("cargoDisp").textContent = `Yuk: ${game.cargo} / ${getCapacity()} kg`;
+      document.getElementById("cargoDisp").textContent = `${game.cargo} / ${getCapacity()} kg`;
 
       const sellBtn = document.getElementById("sellCargoBtn");
       const earned = game.cargo * getPricePerKg();
@@ -755,14 +886,15 @@
       document.getElementById("tabShopSub").textContent = `${getPricePerKg()} so‘m/kg`;
       document.getElementById("tabSellSub").textContent = `+${earned}`;
 
-      const fillRatio = Math.min(1, game.cargo / Math.max(1, getCapacity()));
-      trailerSnow.scale.set(1, Math.max(0.05, fillRatio), 1);
-      trailerSnow.position.y = 1.0 + fillRatio * 0.35;
+      const ratio = Math.min(1, game.cargo / Math.max(1, getCapacity()));
+      trailerSnow.scale.set(1, Math.max(0.05, ratio), 1);
+      trailerSnow.position.y = 0.42 + ratio * 0.25;
 
-      const techScale = 1 + (game.techLv - 1) * 0.08;
-      techRig.scale.set(techScale, techScale, techScale);
+      const tScale = 1 + (game.techLv - 1) * 0.08;
+      techRig.scale.set(tScale, tScale, tScale);
     }
 
+    // Menyular oynasi
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     const drawerTitle = document.getElementById("drawerTitle");
     const drawerBody = document.getElementById("drawerBody");
@@ -790,8 +922,8 @@
         drawerBody.innerHTML = `
           <div class="item-row">
             <div>
-              <div class="item-title">Ko‘k texnika va tirkama (${game.techLv}-daraja)</div>
-              <div class="item-desc">Har darajada +60 kg sig‘im va +2 kg kuch</div>
+              <div class="item-title">Ko‘k transport va tirkama (${game.techLv}-daraja)</div>
+              <div class="item-desc">Har darajada +55 kg sig‘im va +2 kg kuch</div>
             </div>
             <button class="item-btn" id="upTechAct" ${game.money < cost ? "disabled" : ""}>${cost} so‘m</button>
           </div>
@@ -814,7 +946,7 @@
           <div class="item-row">
             <div>
               <div class="item-title">Yuk sig‘imi (${game.capLv}-daraja)</div>
-              <div class="item-desc">Jami sig‘im: ${getCapacity()} kg (+50 kg/daraja)</div>
+              <div class="item-desc">Jami sig‘im: ${getCapacity()} kg (+45 kg/daraja)</div>
             </div>
             <button class="item-btn" id="upCapAct" ${game.money < cCost ? "disabled" : ""}>${cCost} so‘m</button>
           </div>
@@ -854,15 +986,14 @@
     document.getElementById("sellCargoBtn").onclick = () => sellSnow(false);
     document.getElementById("resetBtn").onclick = resetWorld;
 
+    // Boshqaruv
     const keys = {};
     window.addEventListener("keydown", (e) => { keys[e.code] = true; });
     window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
     const joyWrap = document.getElementById("joyWrap");
     const joyStick = document.getElementById("joyStick");
-    let joyDragging = false;
-    let joyPointerId = null;
-    let jx = 0, jy = 0;
+    let joyDragging = false, joyPid = null, jx = 0, jy = 0;
 
     function moveJoy(cx, cy) {
       const r = joyWrap.getBoundingClientRect();
@@ -877,16 +1008,15 @@
     }
 
     joyWrap.addEventListener("pointerdown", (e) => {
-      joyDragging = true;
-      joyPointerId = e.pointerId;
-      joyWrap.setPointerCapture(joyPointerId);
+      joyDragging = true; joyPid = e.pointerId;
+      joyWrap.setPointerCapture(joyPid);
       moveJoy(e.clientX, e.clientY);
     });
     joyWrap.addEventListener("pointermove", (e) => {
-      if (joyDragging && e.pointerId === joyPointerId) moveJoy(e.clientX, e.clientY);
+      if (joyDragging && e.pointerId === joyPid) moveJoy(e.clientX, e.clientY);
     });
     const endJoy = () => {
-      joyDragging = false; joyPointerId = null; jx = 0; jy = 0;
+      joyDragging = false; joyPid = null; jx = 0; jy = 0;
       joyStick.style.transform = "translate(0px, 0px)";
     };
     joyWrap.addEventListener("pointerup", endJoy);
@@ -900,7 +1030,7 @@
     renderer.domElement.addEventListener("pointermove", (e) => {
       if (!camDrag || e.pointerId !== camPid) return;
       game.camYaw -= (e.clientX - lx) * 0.0055;
-      game.camPitch = Math.max(0.22, Math.min(1.0, game.camPitch + (e.clientY - ly) * 0.0045));
+      game.camPitch = Math.max(0.24, Math.min(0.95, game.camPitch + (e.clientY - ly) * 0.0045));
       lx = e.clientX; ly = e.clientY;
     });
     renderer.domElement.addEventListener("pointerup", () => { camDrag = false; });
@@ -929,31 +1059,39 @@
 
         const speed = 7.2 + (game.techLv - 1) * 0.45;
         worker.position.addScaledVector(dir, speed * dt);
-        worker.position.x = Math.max(-18.5, Math.min(18.5, worker.position.x));
-        worker.position.z = Math.max(-38, Math.min(38, worker.position.z));
+        worker.position.x = Math.max(-22, Math.min(22, worker.position.x));
+        worker.position.z = Math.max(-26, Math.min(24, worker.position.z));
         worker.rotation.y = Math.atan2(dir.x, dir.z);
+
+        const step = Math.sin(now * 0.014) * 0.35;
+        leftLeg.rotation.x = step;
+        rightLeg.rotation.x = -step;
+      } else {
+        leftLeg.rotation.x = 0;
+        rightLeg.rotation.x = 0;
       }
 
+      // Ko'k qor transporti va tirkama ishchi yonida/ortida yuradi
       const desiredTechPos = worker.position.clone().add(
-        new THREE.Vector3(-Math.sin(worker.rotation.y) * 3.8, 0, -Math.cos(worker.rotation.y) * 3.8)
+        new THREE.Vector3(-Math.sin(worker.rotation.y) * 3.2, 0, -Math.cos(worker.rotation.y) * 3.2)
       );
-      techRig.position.lerp(desiredTechPos, 0.08);
+      techRig.position.lerp(desiredTechPos, 0.075);
       techRig.rotation.y = worker.rotation.y;
 
       // Ko'chadagi sotuv nuqtasiga kirganda avtomatik sotish
       if (
         game.cargo > 0 &&
-        Math.hypot(worker.position.x - sellStation.position.x, worker.position.z - sellStation.position.z) <= 4.0
+        Math.hypot(worker.position.x - sellStation.position.x, worker.position.z - sellStation.position.z) <= 3.9
       ) {
         sellSnow(true);
       }
 
-      const dist = 10.5;
+      const dist = 10.2;
       const cx = worker.position.x + Math.sin(game.camYaw) * Math.cos(game.camPitch) * dist;
-      const cy = worker.position.y + Math.sin(game.camPitch) * dist + 1.5;
+      const cy = worker.position.y + Math.sin(game.camPitch) * dist + 1.6;
       const cz = worker.position.z + Math.cos(game.camYaw) * Math.cos(game.camPitch) * dist;
       camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.16);
-      camera.lookAt(worker.position.x, worker.position.y + 1.3, worker.position.z);
+      camera.lookAt(worker.position.x, worker.position.y + 1.35, worker.position.z);
 
       renderer.render(scene, camera);
     }
@@ -964,7 +1102,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    spawnPiles();
+    spawnSnowBlocks();
     refreshUI();
     loop(performance.now());
   </script>
