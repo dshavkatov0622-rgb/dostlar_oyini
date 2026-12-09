@@ -1,1110 +1,297 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ko‘chani tozalang 3D</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #b8cde0;
-      color: #f8fafc;
-    }
-
-    #view3d {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      touch-action: none;
-    }
-
-    .top-bar {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .top-left {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
-    .back-lobby {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      text-decoration: none;
-      width: fit-content;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #f8fafc;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 6px 11px;
-      border-radius: 10px;
-    }
-
-    .panel-box {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 14px;
-      padding: 8px 12px;
-      backdrop-filter: blur(8px);
-      pointer-events: auto;
-    }
-
-    .mission-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-
-    .mission-sub {
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    .prog-track {
-      width: 170px;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .prog-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #22c55e);
-      transition: width 0.2s ease;
-    }
-
-    .top-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
-    .balance-val {
-      font-size: 16px;
-      font-weight: 900;
-      color: #facc15;
-    }
-
-    .cargo-val {
-      font-size: 11px;
-      font-weight: 800;
-      color: #7dd3fc;
-      margin-top: 2px;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .btn-sell {
-      border: none;
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 11px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff;
-      cursor: pointer;
-    }
-
-    .btn-sell:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-reset {
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-      cursor: pointer;
-    }
-
-    .toast-msg {
-      position: fixed;
-      top: 124px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 15;
-      background: rgba(16, 185, 129, 0.94);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 7px 14px;
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      white-space: nowrap;
-    }
-
-    .toast-msg.show {
-      opacity: 1;
-    }
-
-    /* Pastki boshqaruv va KURASH tugmasi */
-    .joy-wrap {
-      position: fixed;
-      left: 16px;
-      bottom: 84px;
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.45);
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
-    }
-
-    .joy-stick {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7);
-      border: 2px solid rgba(255, 255, 255, 0.75);
-      pointer-events: none;
-    }
-
-    .dig-wrap {
-      position: fixed;
-      right: 16px;
-      bottom: 86px;
-      z-index: 10;
-    }
-
-    .btn-dig {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.75);
-      background: radial-gradient(circle at 35% 30%, #f59e0b, #d97706);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 22px rgba(217, 119, 6, 0.45);
-    }
-
-    .btn-dig:active {
-      transform: scale(0.94);
-    }
-
-    /* Pastki 4 ta menyu tugmasi */
-    .bottom-menus {
-      position: fixed;
-      left: 8px;
-      right: 8px;
-      bottom: 8px;
-      z-index: 10;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .menu-tab {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      border-radius: 13px;
-      padding: 8px 6px;
-      color: #f8fafc;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .menu-tab span {
-      font-size: 10px;
-      color: #94a3b8;
-      font-weight: 700;
-    }
-
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      z-index: 25;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    .drawer-backdrop.open {
-      display: flex;
-    }
-
-    .drawer-card {
-      width: 100%;
-      max-width: 460px;
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 20px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 75vh;
-      overflow-y: auto;
-    }
-
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .drawer-head h3 {
-      margin: 0;
-      font-size: 16px;
-    }
-
-    .drawer-close {
-      border: none;
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .item-row {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 11px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .item-title {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .item-desc {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-
-    .item-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 11px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #fff;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .item-btn.equipped {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-    }
-
-    .item-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-  </style>
-</head>
-<body>
-  <div id="view3d"></div>
-
-  <div class="top-bar">
-    <div class="top-left">
-      <a class="back-lobby" href="./index.html">← O‘yinlar</a>
-      <div class="panel-box">
-        <div class="mission-title">Ko‘chani tozalang</div>
-        <div class="mission-sub" id="cleanInfo">0% · Qor: 0 / 1 200 kg</div>
-        <div class="prog-track">
-          <div class="prog-fill" id="cleanBar"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="top-right">
-      <div class="panel-box" style="text-align: right;">
-        <div class="balance-val" id="moneyDisp">0 so‘m</div>
-        <div class="cargo-val" id="cargoDisp">0 / 80 kg</div>
-      </div>
-      <div class="btn-row">
-        <button class="btn-sell" id="sellCargoBtn">Sotish (+0)</button>
-        <button class="btn-reset" id="resetBtn">↺</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast-msg" id="toastMsg">Sotildi!</div>
-
-  <div class="joy-wrap" id="joyWrap">
-    <div class="joy-stick" id="joyStick"></div>
-  </div>
-
-  <div class="dig-wrap">
-    <button class="btn-dig" id="digBtn">
-      <span>⛏</span>
-      <span>KURASH</span>
-    </button>
-  </div>
-
-  <div class="bottom-menus">
-    <button class="menu-tab" id="tabShovel">
-      KURAK
-      <span id="tabShovelSub">1-daraja (+3)</span>
-    </button>
-    <button class="menu-tab" id="tabTech">
-      TEXNIKA
-      <span id="tabTechSub">1-daraja</span>
-    </button>
-    <button class="menu-tab" id="tabShop">
-      DO‘KON
-      <span id="tabShopSub">1 so‘m/kg</span>
-    </button>
-    <button class="menu-tab" id="tabSellMenu">
-      SOTUV
-      <span id="tabSellSub">+0</span>
-    </button>
-  </div>
-
-  <div class="drawer-backdrop" id="drawerBackdrop">
-    <div class="drawer-card">
-      <div class="drawer-head">
-        <h3 id="drawerTitle">Menyu</h3>
-        <button class="drawer-close" id="drawerClose">✕</button>
-      </div>
-      <div id="drawerBody" style="display: flex; flex-direction: column; gap: 10px;"></div>
-    </div>
-  </div>
-
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    // Plitka teksturasi (tozalangan hovli/yo'lak uchun)
-    function makeTileTexture() {
-      const c = document.createElement("canvas");
-      c.width = 256;
-      c.height = 256;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#8c939e";
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = "#69707a";
-      ctx.lineWidth = 4;
-      const step = 64;
-      for (let x = 0; x <= 256; x += step) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
-      }
-      for (let y = 0; y <= 256; y += step) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(14, 24);
-      return tex;
-    }
-
-    // Milliy to'n matosi teksturasi
-    function makeChapanTexture() {
-      const c = document.createElement("canvas");
-      c.width = 128;
-      c.height = 128;
-      const ctx = c.getContext("2d");
-      const colors = ["#991b1b", "#f8fafc", "#1e3a8a", "#f8fafc", "#b45309", "#f8fafc"];
-      const w = 128 / colors.length;
-      colors.forEach((col, i) => {
-        ctx.fillStyle = col;
-        ctx.fillRect(i * w, 0, w + 1, 128);
-      });
-      return new THREE.CanvasTexture(c);
-    }
-
-    const wrap = document.getElementById("view3d");
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xcbd8e6);
-    scene.fog = new THREE.Fog(0xcbd8e6, 38, 105);
-
-    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 180);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    wrap.appendChild(renderer.domElement);
-
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x64748b, 1.25));
-    const sun = new THREE.DirectionalLight(0xfffbeb, 1.2);
-    sun.position.set(24, 38, 20);
-    sun.castShadow = true;
-    scene.add(sun);
-
-    // Asosiy qishki yer va tozalangan plitkali ko'cha/maydon
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(120, 120),
-      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    const tilePlaza = new THREE.Mesh(
-      new THREE.PlaneGeometry(24, 34),
-      new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.75 })
-    );
-    tilePlaza.rotation.x = -Math.PI / 2;
-    tilePlaza.position.set(2, 0.015, -6);
-    tilePlaza.receiveShadow = true;
-    scene.add(tilePlaza);
-
-    // Yon-atrofdagi qorli daraxtlar
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033 });
-    const snowLeafMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
-    for (let i = 0; i < 18; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const x = side * (16 + (i % 4) * 5);
-      const z = -34 + i * 3.8;
-      const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.4, 8), trunkMat);
-      trunk.position.y = 1.2;
-      trunk.castShadow = true;
-      tree.add(trunk);
-
-      const cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.2, 8), snowLeafMat);
-      cone1.position.y = 3.5;
-      cone1.castShadow = true;
-      tree.add(cone1);
-
-      const cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.5, 8), snowLeafMat);
-      cone2.position.y = 5.1;
-      cone2.castShadow = true;
-      tree.add(cone2);
-
-      tree.position.set(x, 0, z);
-      scene.add(tree);
-    }
-
-    // Oq yuk mashinasi (maydon chetida turadi)
-    const pickup = new THREE.Group();
-    const pBed = new THREE.Mesh(
-      new THREE.BoxGeometry(2.1, 0.65, 2.6),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
-    );
-    pBed.position.set(0, 0.85, -0.5);
-    pBed.castShadow = true;
-    pickup.add(pBed);
-
-    const pCab = new THREE.Mesh(
-      new THREE.BoxGeometry(2.0, 1.15, 1.5),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 })
-    );
-    pCab.position.set(0, 1.1, 1.45);
-    pCab.castShadow = true;
-    pickup.add(pCab);
-
-    const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 14);
-    wheelGeo.rotateZ(Math.PI / 2);
-    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
-    [[-1.05, 0.45, 1.3], [1.05, 0.45, 1.3], [-1.05, 0.45, -1.1], [1.05, 0.45, -1.1]].forEach(([wx, wy, wz]) => {
-      const w = new THREE.Mesh(wheelGeo, wheelMat);
-      w.position.set(wx, wy, wz);
-      pickup.add(w);
-    });
-    pickup.position.set(3.5, 0, -14);
-    pickup.rotation.y = -0.35;
-    scene.add(pickup);
-
-    // Ko'chadagi 3D sotuv nuqtasi
-    const sellStation = new THREE.Group();
-    const sellPad = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.3, 3.5, 0.14, 28),
-      new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x065f46 })
-    );
-    sellPad.position.y = 0.08;
-    sellStation.add(sellPad);
-
-    const sellRing = new THREE.Mesh(
-      new THREE.RingGeometry(3.55, 3.9, 32),
-      new THREE.MeshStandardMaterial({ color: 0x34d399, side: THREE.DoubleSide })
-    );
-    sellRing.rotation.x = -Math.PI / 2;
-    sellRing.position.y = 0.05;
-    sellStation.add(sellRing);
-
-    const sellSign = new THREE.Mesh(
-      new THREE.BoxGeometry(1.7, 0.75, 0.16),
-      new THREE.MeshStandardMaterial({ color: 0x16a34a })
-    );
-    sellSign.position.set(2.5, 1.8, 0);
-    sellStation.add(sellSign);
-
-    sellStation.position.set(-6, 0, 12);
-    scene.add(sellStation);
-
-    // Milliy to'n va do'ppi kiygan 3D ishchi
-    const worker = new THREE.Group();
-    const legGeo = new THREE.CylinderGeometry(0.14, 0.12, 0.75, 10);
-    const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
-    const leftLeg = new THREE.Mesh(legGeo, legMat);
-    leftLeg.position.set(-0.2, 0.38, 0);
-    leftLeg.castShadow = true;
-    worker.add(leftLeg);
-
-    const rightLeg = new THREE.Mesh(legGeo, legMat);
-    rightLeg.position.set(0.2, 0.38, 0);
-    rightLeg.castShadow = true;
-    worker.add(rightLeg);
-
-    const chapan = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.42, 0.56, 1.25, 16),
-      new THREE.MeshStandardMaterial({ map: makeChapanTexture(), roughness: 0.75 })
-    );
-    chapan.position.y = 1.22;
-    chapan.castShadow = true;
-    worker.add(chapan);
-
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0xfcd34d })
-    );
-    head.position.y = 2.08;
-    head.castShadow = true;
-    worker.add(head);
-
-    const doppi = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.28, 0.34, 0.18, 16),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a })
-    );
-    doppi.position.y = 2.38;
-    worker.add(doppi);
-
-    // Ko'k kurak
-    const shovelGroup = new THREE.Group();
-    const shaft = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.04, 0.04, 1.45, 10),
-      new THREE.MeshStandardMaterial({ color: 0x78350f })
-    );
-    shaft.position.set(0, 0, 0.45);
-    shaft.rotation.x = Math.PI / 2.6;
-    shovelGroup.add(shaft);
-
-    const blade = new THREE.Mesh(
-      new THREE.BoxGeometry(0.62, 0.08, 0.52),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35 })
-    );
-    blade.position.set(0, -0.22, 1.05);
-    shovelGroup.add(blade);
-
-    shovelGroup.position.set(0.45, 1.25, 0.2);
-    worker.add(shovelGroup);
-
-    worker.position.set(0, 0, 5);
-    scene.add(worker);
-
-    // Ko'k qor transporti (chana/motokult) va tirkama
-    const techRig = new THREE.Group();
-    const sledBody = new THREE.Mesh(
-      new THREE.BoxGeometry(1.35, 0.72, 2.3),
-      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
-    );
-    sledBody.position.set(0, 0.58, 0.4);
-    sledBody.castShadow = true;
-    techRig.add(sledBody);
-
-    const sledHood = new THREE.Mesh(
-      new THREE.ConeGeometry(0.68, 1.1, 4),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35 })
-    );
-    sledHood.rotation.x = -Math.PI / 2;
-    sledHood.rotation.y = Math.PI / 4;
-    sledHood.scale.set(1, 0.7, 1);
-    sledHood.position.set(0, 0.62, 1.95);
-    sledHood.castShadow = true;
-    techRig.add(sledHood);
-
-    // Ochiq tirkama
-    const trailerBase = new THREE.Mesh(
-      new THREE.BoxGeometry(1.75, 0.14, 2.1),
-      new THREE.MeshStandardMaterial({ color: 0x334155 })
-    );
-    trailerBase.position.set(0, 0.25, -2.2);
-    trailerBase.castShadow = true;
-    techRig.add(trailerBase);
-
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6 });
-    const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 2.1), wallMat);
-    wallLeft.position.set(-0.82, 0.65, -2.2);
-    wallLeft.castShadow = true;
-    techRig.add(wallLeft);
-
-    const wallRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 2.1), wallMat);
-    wallRight.position.set(0.82, 0.65, -2.2);
-    wallRight.castShadow = true;
-    techRig.add(wallRight);
-
-    const wallBack = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.75, 0.12), wallMat);
-    wallBack.position.set(0, 0.65, -3.2);
-    wallBack.castShadow = true;
-    techRig.add(wallBack);
-
-    // Tirkamadagi qor yuki
-    const trailerSnow = new THREE.Mesh(
-      new THREE.BoxGeometry(1.48, 0.55, 1.85),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 })
-    );
-    trailerSnow.position.set(0, 0.55, -2.2);
-    trailerSnow.scale.set(1, 0.05, 1);
-    techRig.add(trailerSnow);
-
-    techRig.position.set(-2.5, 0, 2);
-    scene.add(techRig);
-
-    // Videodagidek kvadrat qor bo'laklari
-    const BLOCK_COUNT = 80;
-    const KG_PER_BLOCK = 15; // 80 * 15 = 1200 kg
-    const TOTAL_SNOW_KG = BLOCK_COUNT * KG_PER_BLOCK;
-    const blocks = [];
-    const blockGeo = new THREE.BoxGeometry(1.65, 0.34, 1.65);
-    const blockMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
-
-    function spawnSnowBlocks() {
-      blocks.forEach((b) => scene.remove(b.mesh));
-      blocks.length = 0;
-
-      for (let i = 0; i < BLOCK_COUNT; i++) {
-        const x = -14 + (i % 10) * 3.1 + (Math.random() - 0.5) * 0.6;
-        const z = -18 + Math.floor(i / 10) * 3.4 + (Math.random() - 0.5) * 0.6;
-
-        if (Math.hypot(x - sellStation.position.x, z - sellStation.position.z) < 4.5) continue;
-
-        const mesh = new THREE.Mesh(blockGeo, blockMat.clone());
-        mesh.position.set(x, 0.17, z);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        scene.add(mesh);
-
-        blocks.push({
-          mesh,
-          x,
-          z,
-          kg: KG_PER_BLOCK,
-          maxKg: KG_PER_BLOCK,
-          done: false
-        });
-      }
-    }
-
-    // Sekin-asta kuchayadigan balans
-    const game = {
-      money: 0,
-      cargo: 0,
-      shovelLv: 1,
-      techLv: 1,
-      priceLv: 1,
-      capLv: 1,
-      camYaw: 0.25,
-      camPitch: 0.52
-    };
-
-    function getCapacity() {
-      return 80 + (game.capLv - 1) * 45 + (game.techLv - 1) * 55;
-    }
-
-    function getPricePerKg() {
-      return 1 + (game.priceLv - 1) * 1;
-    }
-
-    function getDigPower() {
-      return 3 + (game.shovelLv - 1) * 2 + (game.techLv - 1) * 2;
-    }
-
-    function getShovelCost() {
-      return Math.round(15 * Math.pow(1.6, game.shovelLv - 1));
-    }
-
-    function getTechCost() {
-      return Math.round(45 * Math.pow(1.75, game.techLv - 1));
-    }
-
-    function getPriceCost() {
-      return Math.round(20 * Math.pow(1.65, game.priceLv - 1));
-    }
-
-    function getCapCost() {
-      return Math.round(18 * Math.pow(1.6, game.capLv - 1));
-    }
-
-    function getClearedKg() {
-      let left = 0;
-      for (const b of blocks) {
-        if (!b.done) left += b.kg;
-      }
-      return Math.max(0, TOTAL_SNOW_KG - left);
-    }
-
-    function showToast(text) {
-      const el = document.getElementById("toastMsg");
-      el.textContent = text;
-      el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1300);
-    }
-
-    function digSnow() {
-      const cap = getCapacity();
-      if (game.cargo >= cap) return;
-
-      const reach = 3.8 + (game.techLv - 1) * 0.35;
-      let target = null;
-      let best = Infinity;
-
-      for (const b of blocks) {
-        if (b.done) continue;
-        const d = Math.hypot(b.x - worker.position.x, b.z - worker.position.z);
-        if (d <= reach && d < best) {
-          best = d;
-          target = b;
+import asyncio
+import random
+from aiogram import Bot, Dispatcher, F, Router
+from aiogram.filters import CommandStart
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
+
+BOT_TOKEN = "SIZNING_BOT_TOKENINGIZ"
+
+router = Router()
+
+# Realistik bosqichlar: sig'im (kg), bir urinishda yig'ish (kg), narx (so'm), har yig'ish/harakat xarajati
+EQUIPMENT = [
+    {"name": "Oddiy qopcha", "cap": 15, "step_kg": 3, "price": 0, "cost": 0},
+    {"name": "Mustahkam qop (50 kg)", "cap": 50, "step_kg": 10, "price": 150, "cost": 0},
+    {"name": "Temir kurak va qop", "cap": 120, "step_kg": 25, "price": 450, "cost": 5},
+    {"name": "Ikki g'ildirakli qo'l aravasi", "cap": 300, "step_kg": 60, "price": 1200, "cost": 15},
+    {"name": "Kichik borsli yuk mashina", "cap": 1000, "step_kg": 200, "price": 3500, "cost": 50},
+]
+
+# Real qabul punktlari (1 kg qor uchun bazaviy tarif * koeffitsiyent)
+DROP_POINTS = [
+    {"name": "Mahalla qor to'plash maydonchasi", "rate": 12},
+    {"name": "Tuman obodonlashtirish bazasi", "rate": 16},
+    {"name": "Maxsus qor eritish / chiqarish poligoni", "rate": 21},
+]
+
+players: dict[int, dict] = {}
+
+
+def get_player(user_id: int) -> dict:
+    if user_id not in players:
+        players[user_id] = {
+            "money": 0,
+            "snow_kg": 0,
+            "eq_idx": 0,
+            "point_idx": 0,
+            "total_kg": 0,
+            "trips": 0,
         }
-      }
+    return players[user_id]
 
-      if (!target) return;
 
-      const take = Math.min(getDigPower(), target.kg, cap - game.cargo);
-      target.kg -= take;
-      game.cargo += take;
+def main_keyboard(p: dict) -> InlineKeyboardMarkup:
+    eq = EQUIPMENT[p["eq_idx"]]
+    pt = DROP_POINTS[p["point_idx"]]
+    gross = p["snow_kg"] * pt["rate"]
 
-      if (target.kg <= 0) {
-        target.kg = 0;
-        target.done = true;
-        scene.remove(target.mesh);
-      } else {
-        const s = Math.max(0.25, target.kg / target.maxKg);
-        target.mesh.scale.set(s, s, s);
-        target.mesh.position.y = 0.17 * s;
-      }
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text=f"❄️ Qor yig'ish (~{eq['step_kg']} kg)",
+                    callback_data="collect",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text=f"🚛 Punktga topshirish ({p['snow_kg']} kg → {gross} so'm)",
+                    callback_data="deliver",
+                )
+            ],
+            [
+                InlineKeyboardButton(text="🧰 Texnika va jihozlar", callback_data="eq_menu"),
+                InlineKeyboardButton(text="📍 Qabul punkti", callback_data="pt_menu"),
+            ],
+            [
+                InlineKeyboardButton(text="📋 Hisobot", callback_data="report"),
+            ],
+        ]
+    )
 
-      shovelGroup.rotation.x = -0.6;
-      setTimeout(() => { shovelGroup.rotation.x = 0; }, 130);
-      refreshUI();
-    }
 
-    function sellSnow(fromStation = false) {
-      if (game.cargo <= 0) return;
-      const earned = game.cargo * getPricePerKg();
-      game.money += earned;
-      game.cargo = 0;
-      refreshUI();
-      showToast(fromStation ? `Sotuv nuqtasida +${earned} so‘m!` : `+${earned} so‘m tushdi`);
-    }
+def format_status(p: dict) -> str:
+    eq = EQUIPMENT[p["eq_idx"]]
+    pt = DROP_POINTS[p["point_idx"]]
+    return (
+        "❄️ <b>QORDAN TOZALASH ISHLARI — HISOBOT</b>\n\n"
+        f"💵 Balans: <b>{p['money']} so'm</b>\n"
+        f"📦 Yuklangan qor: <b>{p['snow_kg']} / {eq['cap']} kg</b>\n"
+        f"🛠 Joriy jihoz/texnika: <b>{eq['name']}</b>\n"
+        f"📍 Qabul punkti: <b>{pt['name']}</b> ({pt['rate']} so'm/kg)\n"
+        f"📊 Jami topshirilgan qor: <b>{p['total_kg']} kg</b> | Qatnovlar: <b>{p['trips']}</b>"
+    )
 
-    function resetWorld() {
-      game.money = 0;
-      game.cargo = 0;
-      game.shovelLv = 1;
-      game.techLv = 1;
-      game.priceLv = 1;
-      game.capLv = 1;
-      worker.position.set(0, 0, 5);
-      techRig.position.set(-2.5, 0, 2);
-      spawnSnowBlocks();
-      refreshUI();
-    }
 
-    function refreshUI() {
-      const cleared = getClearedKg();
-      const pct = Math.min(100, Math.round((cleared / TOTAL_SNOW_KG) * 100));
+@router.message(CommandStart())
+async def cmd_start(message: Message) -> None:
+    p = get_player(message.from_user.id)
+    await message.answer(
+        format_status(p)
+        + "\n\nIsh tartibi: avval qorni yig'asiz, sig'im to'lgach yoki qulay paytda qabul punktiga topshirib pul olasiz, keyin kuchliroq jihozga o'tasiz.",
+        reply_markup=main_keyboard(p),
+        parse_mode="HTML",
+    )
 
-      document.getElementById("cleanInfo").textContent =
-        `${pct}% · Qor: ${cleared.toLocaleString()} / ${TOTAL_SNOW_KG.toLocaleString()} kg`;
-      document.getElementById("cleanBar").style.width = `${pct}%`;
 
-      document.getElementById("moneyDisp").textContent = `${game.money.toLocaleString()} so‘m`;
-      document.getElementById("cargoDisp").textContent = `${game.cargo} / ${getCapacity()} kg`;
+@router.callback_query(F.data == "collect")
+async def on_collect(callback: CallbackQuery) -> None:
+    p = get_player(callback.from_user.id)
+    eq = EQUIPMENT[p["eq_idx"]]
 
-      const sellBtn = document.getElementById("sellCargoBtn");
-      const earned = game.cargo * getPricePerKg();
-      sellBtn.textContent = `Sotish (+${earned})`;
-      sellBtn.disabled = game.cargo <= 0;
+    if p["snow_kg"] >= eq["cap"]:
+        await callback.answer(
+            "Sig'im to'lgan. Qabul punktiga olib borib topshiring.",
+            show_alert=True,
+        )
+        return
 
-      document.getElementById("tabShovelSub").textContent = `${game.shovelLv}-daraja (+${getDigPower()})`;
-      document.getElementById("tabTechSub").textContent = `${game.techLv}-daraja`;
-      document.getElementById("tabShopSub").textContent = `${getPricePerKg()} so‘m/kg`;
-      document.getElementById("tabSellSub").textContent = `+${earned}`;
+    if p["money"] < eq["cost"]:
+        await callback.answer(
+            f"Ishlash uchun {eq['cost']} so'm xarajat mablag'i yetarli emas. Punktga topshiring.",
+            show_alert=True,
+        )
+        return
 
-      const ratio = Math.min(1, game.cargo / Math.max(1, getCapacity()));
-      trailerSnow.scale.set(1, Math.max(0.05, ratio), 1);
-      trailerSnow.position.y = 0.42 + ratio * 0.25;
+    p["money"] -= eq["cost"]
 
-      const tScale = 1 + (game.techLv - 1) * 0.08;
-      techRig.scale.set(tScale, tScale, tScale);
-    }
+    # Real sharoit: qor namligi va zichligiga qarab miqdor biroz farq qiladi
+    factor = random.uniform(0.85, 1.15)
+    gained = max(1, int(round(eq["step_kg"] * factor)))
+    gained = min(gained, eq["cap"] - p["snow_kg"])
 
-    // Menyular oynasi
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
-    const drawerTitle = document.getElementById("drawerTitle");
-    const drawerBody = document.getElementById("drawerBody");
+    p["snow_kg"] += gained
 
-    function openMenu(type) {
-      drawerBody.innerHTML = "";
-      if (type === "shovel") {
-        drawerTitle.textContent = "Kurak menyusi";
-        const cost = getShovelCost();
-        drawerBody.innerHTML = `
-          <div class="item-row">
-            <div>
-              <div class="item-title">Kurak kuchi (${game.shovelLv}-daraja)</div>
-              <div class="item-desc">Bir urishda ${getDigPower()} kg qor oladi (+2 kg/daraja)</div>
-            </div>
-            <button class="item-btn" id="upShovelAct" ${game.money < cost ? "disabled" : ""}>${cost} so‘m</button>
-          </div>
-        `;
-        document.getElementById("upShovelAct").onclick = () => {
-          if (game.money >= cost) { game.money -= cost; game.shovelLv++; refreshUI(); openMenu("shovel"); }
-        };
-      } else if (type === "tech") {
-        drawerTitle.textContent = "Texnika va Tirkama";
-        const cost = getTechCost();
-        drawerBody.innerHTML = `
-          <div class="item-row">
-            <div>
-              <div class="item-title">Ko‘k transport va tirkama (${game.techLv}-daraja)</div>
-              <div class="item-desc">Har darajada +55 kg sig‘im va +2 kg kuch</div>
-            </div>
-            <button class="item-btn" id="upTechAct" ${game.money < cost ? "disabled" : ""}>${cost} so‘m</button>
-          </div>
-        `;
-        document.getElementById("upTechAct").onclick = () => {
-          if (game.money >= cost) { game.money -= cost; game.techLv++; refreshUI(); openMenu("tech"); }
-        };
-      } else if (type === "shop") {
-        drawerTitle.textContent = "Do‘kon (Narx va Sig‘im)";
-        const pCost = getPriceCost();
-        const cCost = getCapCost();
-        drawerBody.innerHTML = `
-          <div class="item-row">
-            <div>
-              <div class="item-title">Qor narxi (${game.priceLv}-daraja)</div>
-              <div class="item-desc">1 kg qor = ${getPricePerKg()} so‘m (+1 so‘m/daraja)</div>
-            </div>
-            <button class="item-btn" id="upPriceAct" ${game.money < pCost ? "disabled" : ""}>${pCost} so‘m</button>
-          </div>
-          <div class="item-row">
-            <div>
-              <div class="item-title">Yuk sig‘imi (${game.capLv}-daraja)</div>
-              <div class="item-desc">Jami sig‘im: ${getCapacity()} kg (+45 kg/daraja)</div>
-            </div>
-            <button class="item-btn" id="upCapAct" ${game.money < cCost ? "disabled" : ""}>${cCost} so‘m</button>
-          </div>
-        `;
-        document.getElementById("upPriceAct").onclick = () => {
-          if (game.money >= pCost) { game.money -= pCost; game.priceLv++; refreshUI(); openMenu("shop"); }
-        };
-        document.getElementById("upCapAct").onclick = () => {
-          if (game.money >= cCost) { game.money -= cCost; game.capLv++; refreshUI(); openMenu("shop"); }
-        };
-      } else if (type === "sell") {
-        drawerTitle.textContent = "Qor sotuvi";
-        const sum = game.cargo * getPricePerKg();
-        drawerBody.innerHTML = `
-          <div class="item-row">
-            <div>
-              <div class="item-title">Tirkamadagi yuk: ${game.cargo} kg</div>
-              <div class="item-desc">Sotuv daromadi: ${sum.toLocaleString()} so‘m</div>
-            </div>
-            <button class="item-btn equipped" id="doSellAct" ${game.cargo <= 0 ? "disabled" : ""}>Sotish</button>
-          </div>
-        `;
-        document.getElementById("doSellAct").onclick = () => {
-          sellSnow(false);
-          openMenu("sell");
-        };
-      }
-      drawerBackdrop.classList.add("open");
-    }
+    note = ""
+    if eq["cost"] > 0:
+        note = f"\n⛽ Sarflangan ish/yoqilg'i xarajati: <b>-{eq['cost']} so'm</b>"
 
-    document.getElementById("tabShovel").onclick = () => openMenu("shovel");
-    document.getElementById("tabTech").onclick = () => openMenu("tech");
-    document.getElementById("tabShop").onclick = () => openMenu("shop");
-    document.getElementById("tabSellMenu").onclick = () => openMenu("sell");
-    document.getElementById("drawerClose").onclick = () => drawerBackdrop.classList.remove("open");
-    document.getElementById("digBtn").onclick = digSnow;
-    document.getElementById("sellCargoBtn").onclick = () => sellSnow(false);
-    document.getElementById("resetBtn").onclick = resetWorld;
+    await callback.message.edit_text(
+        format_status(p) + f"\n\n➕ Yig'ildi: <b>{gained} kg</b> qor.{note}",
+        reply_markup=main_keyboard(p),
+        parse_mode="HTML",
+    )
+    await callback.answer(f"+{gained} kg")
 
-    // Boshqaruv
-    const keys = {};
-    window.addEventListener("keydown", (e) => { keys[e.code] = true; });
-    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-    const joyWrap = document.getElementById("joyWrap");
-    const joyStick = document.getElementById("joyStick");
-    let joyDragging = false, joyPid = null, jx = 0, jy = 0;
+@router.callback_query(F.data == "deliver")
+async def on_deliver(callback: CallbackQuery) -> None:
+    p = get_player(callback.from_user.id)
+    if p["snow_kg"] <= 0:
+        await callback.answer("Topshirish uchun qor yig'ilmagan.", show_alert=True)
+        return
 
-    function moveJoy(cx, cy) {
-      const r = joyWrap.getBoundingClientRect();
-      const maxR = 34;
-      let dx = cx - (r.left + r.width / 2);
-      let dy = cy - (r.top + r.height / 2);
-      const d = Math.hypot(dx, dy);
-      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
-      joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
-      jx = dx / maxR;
-      jy = dy / maxR;
-    }
+    pt = DROP_POINTS[p["point_idx"]]
+    delivered_kg = p["snow_kg"]
+    earned = delivered_kg * pt["rate"]
 
-    joyWrap.addEventListener("pointerdown", (e) => {
-      joyDragging = true; joyPid = e.pointerId;
-      joyWrap.setPointerCapture(joyPid);
-      moveJoy(e.clientX, e.clientY);
-    });
-    joyWrap.addEventListener("pointermove", (e) => {
-      if (joyDragging && e.pointerId === joyPid) moveJoy(e.clientX, e.clientY);
-    });
-    const endJoy = () => {
-      joyDragging = false; joyPid = null; jx = 0; jy = 0;
-      joyStick.style.transform = "translate(0px, 0px)";
-    };
-    joyWrap.addEventListener("pointerup", endJoy);
-    joyWrap.addEventListener("pointercancel", endJoy);
+    p["money"] += earned
+    p["total_kg"] += delivered_kg
+    p["trips"] += 1
+    p["snow_kg"] = 0
 
-    let camDrag = false, camPid = null, lx = 0, ly = 0;
-    renderer.domElement.addEventListener("pointerdown", (e) => {
-      if (joyDragging) return;
-      camDrag = true; camPid = e.pointerId; lx = e.clientX; ly = e.clientY;
-    });
-    renderer.domElement.addEventListener("pointermove", (e) => {
-      if (!camDrag || e.pointerId !== camPid) return;
-      game.camYaw -= (e.clientX - lx) * 0.0055;
-      game.camPitch = Math.max(0.24, Math.min(0.95, game.camPitch + (e.clientY - ly) * 0.0045));
-      lx = e.clientX; ly = e.clientY;
-    });
-    renderer.domElement.addEventListener("pointerup", () => { camDrag = false; });
-    renderer.domElement.addEventListener("pointercancel", () => { camDrag = false; });
+    await callback.message.edit_text(
+        format_status(p)
+        + f"\n\n✅ <b>{pt['name']}</b> da <b>{delivered_kg} kg</b> qor qabul qilindi. Tushum: <b>+{earned} so'm</b>.",
+        reply_markup=main_keyboard(p),
+        parse_mode="HTML",
+    )
+    await callback.answer(f"+{earned} so'm")
 
-    let prevT = performance.now();
-    function loop(now) {
-      requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - prevT) / 1000);
-      prevT = now;
 
-      let fwd = -jy;
-      let side = jx;
-      if (keys["KeyW"] || keys["ArrowUp"]) fwd += 1;
-      if (keys["KeyS"] || keys["ArrowDown"]) fwd -= 1;
-      if (keys["KeyD"] || keys["ArrowRight"]) side += 1;
-      if (keys["KeyA"] || keys["ArrowLeft"]) side -= 1;
+@router.callback_query(F.data == "eq_menu")
+async def on_eq_menu(callback: CallbackQuery) -> None:
+    p = get_player(callback.from_user.id)
+    nxt_idx = p["eq_idx"] + 1
 
-      const mag = Math.hypot(fwd, side);
-      if (mag > 0.05) {
-        const nf = fwd / Math.max(1, mag);
-        const ns = side / Math.max(1, mag);
-        const fVec = new THREE.Vector3(-Math.sin(game.camYaw), 0, -Math.cos(game.camYaw));
-        const rVec = new THREE.Vector3(Math.cos(game.camYaw), 0, -Math.sin(game.camYaw));
-        const dir = new THREE.Vector3().addScaledVector(fVec, nf).addScaledVector(rVec, ns);
+    if nxt_idx >= len(EQUIPMENT):
+        await callback.answer("Eng yuqori bosqichdagi texnika tanlangan.", show_alert=True)
+        return
 
-        const speed = 7.2 + (game.techLv - 1) * 0.45;
-        worker.position.addScaledVector(dir, speed * dt);
-        worker.position.x = Math.max(-22, Math.min(22, worker.position.x));
-        worker.position.z = Math.max(-26, Math.min(24, worker.position.z));
-        worker.rotation.y = Math.atan2(dir.x, dir.z);
+    nxt = EQUIPMENT[nxt_idx]
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text=f"Xarid qilish: {nxt['name']} ({nxt['price']} so'm)",
+                    callback_data="buy_eq",
+                )
+            ],
+            [InlineKeyboardButton(text="⬅️ Ortga", callback_data="back")],
+        ]
+    )
 
-        const step = Math.sin(now * 0.014) * 0.35;
-        leftLeg.rotation.x = step;
-        rightLeg.rotation.x = -step;
-      } else {
-        leftLeg.rotation.x = 0;
-        rightLeg.rotation.x = 0;
-      }
+    await callback.message.edit_text(
+        "🧰 <b>JIHOZ VA TEXNIKA BOSQICHI</b>\n\n"
+        f"Balans: <b>{p['money']} so'm</b>\n\n"
+        f"Keyingi daraja: <b>{nxt['name']}</b>\n"
+        f"• Maksimal sig'im: <b>{nxt['cap']} kg</b>\n"
+        f"• Taxminiy yig'im: <b>~{nxt['step_kg']} kg</b>\n"
+        f"• Har yig'ish xarajati: <b>{nxt['cost']} so'm</b>\n"
+        f"• Sotib olish narxi: <b>{nxt['price']} so'm</b>",
+        reply_markup=kb,
+        parse_mode="HTML",
+    )
+    await callback.answer()
 
-      // Ko'k qor transporti va tirkama ishchi yonida/ortida yuradi
-      const desiredTechPos = worker.position.clone().add(
-        new THREE.Vector3(-Math.sin(worker.rotation.y) * 3.2, 0, -Math.cos(worker.rotation.y) * 3.2)
-      );
-      techRig.position.lerp(desiredTechPos, 0.075);
-      techRig.rotation.y = worker.rotation.y;
 
-      // Ko'chadagi sotuv nuqtasiga kirganda avtomatik sotish
-      if (
-        game.cargo > 0 &&
-        Math.hypot(worker.position.x - sellStation.position.x, worker.position.z - sellStation.position.z) <= 3.9
-      ) {
-        sellSnow(true);
-      }
+@router.callback_query(F.data == "buy_eq")
+async def on_buy_eq(callback: CallbackQuery) -> None:
+    p = get_player(callback.from_user.id)
+    nxt_idx = p["eq_idx"] + 1
+    if nxt_idx >= len(EQUIPMENT):
+        await callback.answer("Maksimal daraja.", show_alert=True)
+        return
 
-      const dist = 10.2;
-      const cx = worker.position.x + Math.sin(game.camYaw) * Math.cos(game.camPitch) * dist;
-      const cy = worker.position.y + Math.sin(game.camPitch) * dist + 1.6;
-      const cz = worker.position.z + Math.cos(game.camYaw) * Math.cos(game.camPitch) * dist;
-      camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.16);
-      camera.lookAt(worker.position.x, worker.position.y + 1.35, worker.position.z);
+    nxt = EQUIPMENT[nxt_idx]
+    if p["money"] < nxt["price"]:
+        await callback.answer(
+            f"Mablag' yetarli emas. Yana {nxt['price'] - p['money']} so'm kerak.",
+            show_alert=True,
+        )
+        return
 
-      renderer.render(scene, camera);
-    }
+    p["money"] -= nxt["price"]
+    p["eq_idx"] = nxt_idx
 
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    await callback.message.edit_text(
+        format_status(p) + f"\n\n🛠 Yangi jihoz olindi: <b>{nxt['name']}</b>.",
+        reply_markup=main_keyboard(p),
+        parse_mode="HTML",
+    )
+    await callback.answer("Yangilandi")
 
-    spawnSnowBlocks();
-    refreshUI();
-    loop(performance.now());
-  </script>
-</body>
-</html>
+
+@router.callback_query(F.data == "pt_menu")
+async def on_pt_menu(callback: CallbackQuery) -> None:
+    p = get_player(callback.from_user.id)
+    rows = []
+    for i, pt in enumerate(DROP_POINTS):
+        prefix = "✓ " if i == p["point_idx"] else ""
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text=f"{prefix}{pt['name']} ({pt['rate']} so'm/kg)",
+                    callback_data=f"set_pt:{i}",
+                )
+            ]
+        )
+    rows.append([InlineKeyboardButton(text="⬅️ Ortga", callback_data="back")])
+
+    await callback.message.edit_text(
+        "📍 <b>QOR QABUL QILISH PUNKTLARI</b>\n\n"
+        "Uzoqroq va yirik bazalarga topshirish narxi yuqoriroq:",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+        parse_mode="HTML",
+    )
+    await callback.answer()
+
+
+@router.callback_query(F.data.startswith("set_pt:"))
+async def on_set_pt(callback: CallbackQuery) -> None:
+    p = get_player(callback.from_user.id)
+    i = int(callback.data.split(":")[1])
+    p["point_idx"] = i
+    pt = DROP_POINTS[i]
+
+    await callback.message.edit_text(
+        format_status(p) + f"\n\n📍 Punkt tanlandi: <b>{pt['name']}</b>.",
+        reply_markup=main_keyboard(p),
+        parse_mode="HTML",
+    )
+    await callback.answer("Tanlandi")
+
+
+@router.callback_query(F.data == "report")
+async def on_report(callback: CallbackQuery) -> None:
+    p = get_player(callback.from_user.id)
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[[InlineKeyboardButton(text="⬅️ Ortga", callback_data="back")]]
+    )
+    await callback.message.edit_text(format_status(p), reply_markup=kb, parse_mode="HTML")
+    await callback.answer()
+
+
+@router.callback_query(F.data == "back")
+async def on_back(callback: CallbackQuery) -> None:
+    p = get_player(callback.from_user.id)
+    await callback.message.edit_text(
+        format_status(p), reply_markup=main_keyboard(p), parse_mode="HTML"
+    )
+    await callback.answer()
+
+
+async def main() -> None:
+    bot = Bot(token=BOT_TOKEN)
+    dp = Dispatcher()
+    dp.include_router(router)
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
