@@ -3,122 +3,594 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>10 Soniyalik O'yin</title>
+  <title>Yer Qor Tozalovchi</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
       box-sizing: border-box;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
       margin: 0;
+      padding: 14px;
+      background: linear-gradient(180deg, #071324 0%, #0d2340 100%);
+      color: #f4f9ff;
       min-height: 100vh;
       display: flex;
-      align-items: center;
       justify-content: center;
-      background: linear-gradient(160deg, #0f172a, #1e293b);
-      color: #f8fafc;
-      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .card {
-      width: 100%;
-      max-width: 380px;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
-      padding: 24px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+      backdrop-filter: blur(8px);
     }
 
-    h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
+    .label {
+      font-size: 12px;
+      color: #9ec3e6;
+      margin-bottom: 4px;
     }
 
-    .sub {
-      margin: 0 0 20px;
-      font-size: 14px;
-      color: #94a3b8;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .stat-box {
-      background: rgba(15, 23, 42, 0.7);
-      border-radius: 14px;
-      padding: 12px 8px;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      color: #94a3b8;
-      text-transform: uppercase;
-    }
-
-    .stat-value {
+    .value {
       font-size: 20px;
-      font-weight: 700;
-      margin-top: 4px;
-      color: #38bdf8;
+      font-weight: 800;
     }
 
-    #tapBtn {
-      width: 190px;
-      height: 190px;
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .world-box {
+      position: relative;
+      background: radial-gradient(circle at 50% 25%, #193b69 0%, #0a182c 75%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 18px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .earth-btn {
+      position: relative;
+      width: 176px;
+      height: 176px;
       border-radius: 50%;
-      border: none;
-      background: radial-gradient(circle at 30% 30%, #38bdf8, #2563eb);
-      color: #fff;
-      font-size: 22px;
-      font-weight: 800;
+      border: 3px solid rgba(186, 230, 253, 0.45);
+      background: radial-gradient(circle at 32% 28%, #4cc9f0 0%, #1d70b8 55%, #0d3b66 100%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset -16px -16px 28px rgba(4, 15, 32, 0.55);
       cursor: pointer;
-      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.45);
-      transition: transform 0.08s ease, opacity 0.2s ease;
-      margin: 6px auto 20px;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      transition: transform 0.08s ease;
     }
 
-    #tapBtn:active {
-      transform: scale(0.93);
+    .earth-btn:active {
+      transform: scale(0.95);
     }
 
-    #tapBtn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
+    .continent {
+      position: absolute;
+      background: #2ecc71;
+      opacity: 0.78;
+      border-radius: 45% 55% 40% 60%;
+      pointer-events: none;
     }
 
-    #startBtn {
+    .c1 { width: 58px; height: 42px; top: 32px; left: 26px; transform: rotate(-18deg); }
+    .c2 { width: 46px; height: 64px; top: 74px; left: 54px; transform: rotate(14deg); }
+    .c3 { width: 66px; height: 48px; top: 44px; right: 24px; transform: rotate(22deg); }
+
+    .snow-cap {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e0f2fe 72%, rgba(255, 255, 255, 0.85) 100%);
+      opacity: 1;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .earth-label {
+      position: relative;
+      z-index: 2;
+      background: rgba(7, 19, 36, 0.72);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .actions-row {
       width: 100%;
-      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button.btn {
       border: none;
       border-radius: 14px;
-      background: #22c55e;
-      color: #052e16;
-      font-size: 16px;
+      padding: 12px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
-    #resultMsg {
-      margin-top: 14px;
-      min-height: 22px;
+    button.btn:active {
+      transform: scale(0.97);
+    }
+
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sell {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+
+    .upgrades {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .upgrades-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .upg-item {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 15px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .upg-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .upg-name {
       font-size: 14px;
-      color: #fde047;
+      font-weight: 700;
+    }
+
+    .upg-desc {
+      font-size: 12px;
+      color: #a7c7e7;
+    }
+
+    .btn-buy {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-buy:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .floating-text {
+      position: fixed;
+      font-weight: 800;
+      font-size: 15px;
+      color: #7dd3fc;
+      pointer-events: none;
+      animation: floatUp 0.75s ease-out forwards;
+      z-index: 50;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-34px); }
+    }
+
+    .win-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 22, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .win-modal.active {
+      display: flex;
+    }
+
+    .win-card {
+      width: 100%;
+      max-width: 380px;
+      background: #0f2747;
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .win-card h2 {
+      margin: 0;
+      font-size: 22px;
+      color: #6ee7b7;
+    }
+
+    .win-card p {
+      margin: 0;
+      font-size: 14px;
+      color: #cfe6fc;
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <div class="card">
+  <div class="app">
+    <div class="top-bar">
+      <div class="card">
+        <div class="label">Pul (so‘m)</div>
+        <div class="value" id="moneyEl">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Savatdagi qor</div>
+        <div class="value" id="bagEl">0 kg</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span>Yer sharining tozalanishi</span>
+        <span id="percentEl">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="world-box">
+      <button class="earth-btn" id="earthBtn" aria-label="Qorni tozalash">
+        <div class="continent c1"></div>
+        <div class="continent c2"></div>
+        <div class="continent c3"></div>
+        <div class="snow-cap" id="snowCap"></div>
+        <span class="earth-label" id="earthActionLabel">Qor tozala!</span>
+      </button>
+
+      <div class="actions-row">
+        <button class="btn btn-sell" id="sellBtn">Qorni sot (+0)</button>
+        <button class="btn btn-reset" id="resetBtn">Qayta boshlash</button>
+      </div>
+    </div>
+
+    <div class="upgrades-title">Kuchaytirishlar</div>
+    <div class="upgrades">
+      <div class="upg-item">
+        <div class="upg-info">
+          <div class="upg-name" id="shovelTitle">Kurak (1-daraja)</div>
+          <div class="upg-desc" id="shovelDesc">Har bosishda +1 kg qor oladi</div>
+        </div>
+        <button class="btn-buy" id="buyShovelBtn">15</button>
+      </div>
+
+      <div class="upg-item">
+        <div class="upg-info">
+          <div class="upg-name" id="priceTitle">Qor narxi (1-daraja)</div>
+          <div class="upg-desc" id="priceDesc">1 kg qor = 2 so‘m</div>
+        </div>
+        <button class="btn-buy" id="buyPriceBtn">25</button>
+      </div>
+
+      <div class="upg-item">
+        <div class="upg-info">
+          <div class="upg-name" id="autoTitle">Avto-tozalagich (0-daraja)</div>
+          <div class="upg-desc" id="autoDesc">Har soniyada 0 kg avtomatik oladi</div>
+        </div>
+        <button class="btn-buy" id="buyAutoBtn">50</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="win-modal" id="winModal">
+    <div class="win-card">
+      <h2>Tabriklaymiz!</h2>
+      <p id="winSummary">Butun Yer shari qordan 100% tozalandi! O‘yin yakunlandi.</p>
+      <button class="btn btn-sell" id="playAgainBtn">Yangi o‘yin boshlash</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const TOTAL_WORLD_SNOW = 500; // Butun Yer sharidagi jami qor (kg)
+
+    const state = {
+      money: 0,
+      bag: 0,
+      clearedSnow: 0,
+      shovelLv: 1,
+      priceLv: 1,
+      autoLv: 0,
+      finished: false
+    };
+
+    const moneyEl = document.getElementById("moneyEl");
+    const bagEl = document.getElementById("bagEl");
+    const percentEl = document.getElementById("percentEl");
+    const progressBar = document.getElementById("progressBar");
+    const snowCap = document.getElementById("snowCap");
+    const earthBtn = document.getElementById("earthBtn");
+    const earthActionLabel = document.getElementById("earthActionLabel");
+    const sellBtn = document.getElementById("sellBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const shovelTitle = document.getElementById("shovelTitle");
+    const shovelDesc = document.getElementById("shovelDesc");
+    const buyShovelBtn = document.getElementById("buyShovelBtn");
+
+    const priceTitle = document.getElementById("priceTitle");
+    const priceDesc = document.getElementById("priceDesc");
+    const buyPriceBtn = document.getElementById("buyPriceBtn");
+
+    const autoTitle = document.getElementById("autoTitle");
+    const autoDesc = document.getElementById("autoDesc");
+    const buyAutoBtn = document.getElementById("buyAutoBtn");
+
+    const winModal = document.getElementById("winModal");
+    const winSummary = document.getElementById("winSummary");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    function getShovelPower() {
+      return state.shovelLv;
+    }
+
+    function getSnowPrice() {
+      return 1 + state.priceLv;
+    }
+
+    function getAutoPower() {
+      return state.autoLv;
+    }
+
+    function getShovelCost() {
+      return Math.round(15 * Math.pow(1.45, state.shovelLv - 1));
+    }
+
+    function getPriceCost() {
+      return Math.round(25 * Math.pow(1.5, state.priceLv - 1));
+    }
+
+    function getAutoCost() {
+      return Math.round(50 * Math.pow(1.6, state.autoLv));
+    }
+
+    function spawnFloatingText(x, y, text, color = "#7dd3fc") {
+      const el = document.createElement("div");
+      el.className = "floating-text";
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 750);
+    }
+
+    function collectSnow(amount, clientX, clientY) {
+      if (state.finished) return;
+      const remaining = TOTAL_WORLD_SNOW - state.clearedSnow;
+      if (remaining <= 0) return;
+
+      const taken = Math.min(amount, remaining);
+      state.clearedSnow += taken;
+      state.bag += taken;
+
+      if (clientX !== undefined && clientY !== undefined) {
+        spawnFloatingText(clientX - 18, clientY - 12, `+${taken} kg`);
+      }
+
+      checkWin();
+      render();
+    }
+
+    function sellSnow() {
+      if (state.bag <= 0) return;
+      const earned = state.bag * getSnowPrice();
+      state.money += earned;
+      state.bag = 0;
+
+      const rect = sellBtn.getBoundingClientRect();
+      spawnFloatingText(rect.left + rect.width / 2 - 20, rect.top - 8, `+${earned} so‘m`, "#6ee7b7");
+      render();
+    }
+
+    function checkWin() {
+      if (state.clearedSnow >= TOTAL_WORLD_SNOW && !state.finished) {
+        state.clearedSnow = TOTAL_WORLD_SNOW;
+        state.finished = true;
+        if (state.bag > 0) {
+          state.money += state.bag * getSnowPrice();
+          state.bag = 0;
+        }
+        winSummary.textContent = `Butun Yer shari qordan 100% tozalandi! Yakuniy mablag‘: ${state.money} so‘m. O‘yin tugadi.`;
+        winModal.classList.add("active");
+      }
+    }
+
+    function resetGame() {
+      state.money = 0;
+      state.bag = 0;
+      state.clearedSnow = 0;
+      state.shovelLv = 1;
+      state.priceLv = 1;
+      state.autoLv = 0;
+      state.finished = false;
+      winModal.classList.remove("active");
+      render();
+    }
+
+    function render() {
+      const pct = Math.min(100, Math.round((state.clearedSnow / TOTAL_WORLD_SNOW) * 100));
+      const remaining = Math.max(0, TOTAL_WORLD_SNOW - state.clearedSnow);
+      const sellValue = state.bag * getSnowPrice();
+
+      moneyEl.textContent = `${state.money}`;
+      bagEl.textContent = `${state.bag} kg`;
+      percentEl.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+
+      // Qor qatlami tozalanishi bilan ko‘rinishining kamayishi
+      snowCap.style.opacity = `${Math.max(0, 1 - state.clearedSnow / TOTAL_WORLD_SNOW)}`;
+
+      earthActionLabel.textContent = remaining > 0
+        ? `Qor tozala! (${remaining} kg qoldi)`
+        : "Yer tozalandi!";
+
+      sellBtn.textContent = `Qorni sot (+${sellValue})`;
+      sellBtn.disabled = state.bag <= 0;
+
+      const shovelCost = getShovelCost();
+      shovelTitle.textContent = `Kurak (${state.shovelLv}-daraja)`;
+      shovelDesc.textContent = `Har bosishda +${getShovelPower()} kg qor oladi`;
+      buyShovelBtn.textContent = `${shovelCost} so‘m`;
+      buyShovelBtn.disabled = state.money < shovelCost || state.finished;
+
+      const priceCost = getPriceCost();
+      priceTitle.textContent = `Qor narxi (${state.priceLv}-daraja)`;
+      priceDesc.textContent = `1 kg qor = ${getSnowPrice()} so‘m`;
+      buyPriceBtn.textContent = `${priceCost} so‘m`;
+      buyPriceBtn.disabled = state.money < priceCost || state.finished;
+
+      const autoCost = getAutoCost();
+      autoTitle.textContent = `Avto-tozalagich (${state.autoLv}-daraja)`;
+      autoDesc.textContent = `Har soniyada ${getAutoPower()} kg avtomatik oladi`;
+      buyAutoBtn.textContent = `${autoCost} so‘m`;
+      buyAutoBtn.disabled = state.money < autoCost || state.finished;
+    }
+
+    earthBtn.addEventListener("click", (e) => {
+      collectSnow(getShovelPower(), e.clientX, e.clientY);
+    });
+
+    sellBtn.addEventListener("click", sellSnow);
+    resetBtn.addEventListener("click", resetGame);
+    playAgainBtn.addEventListener("click", resetGame);
+
+    buyShovelBtn.addEventListener("click", () => {
+      const cost = getShovelCost();
+      if (state.money >= cost && !state.finished) {
+        state.money -= cost;
+        state.shovelLv += 1;
+        render();
+      }
+    });
+
+    buyPriceBtn.addEventListener("click", () => {
+      const cost = getPriceCost();
+      if (state.money >= cost && !state.finished) {
+        state.money -= cost;
+        state.priceLv += 1;
+        render();
+      }
+    });
+
+    buyAutoBtn.addEventListener("click", () => {
+      const cost = getAutoCost();
+      if (state.money >= cost && !state.finished) {
+        state.money -= cost;
+        state.autoLv += 1;
+        render();
+      }
+    });
+
+    setInterval(() => {
+      const autoAmt = getAutoPower();
+      if (autoAmt > 0 && !state.finished) {
+        collectSnow(autoAmt);
+      }
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
